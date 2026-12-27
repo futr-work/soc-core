@@ -1,0 +1,23 @@
+{
+  "expected_rejection_code": "EXPIRED_DELEGATION",
+  "base_fixture": "07_policy_attenuated_delegation.v1.json",
+  "edits": [
+    {
+      "path": [
+        "delegations",
+        0,
+        "grantor_principal_id"
+      ],
+      "value": "prn_reviewer_09"
+    },
+    {
+      "path": [
+        "delegations",
+        0,
+        "expires_at"
+      ],
+      "value": "2026-12-25T05:45:00Z"
+    }
+  ],
+  "document_sha256": "7ef9b1221956a6f6b49e941f9005f90a420163a138219a3abd8376c44c81fb9d"
+}

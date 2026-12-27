@@ -1,0 +1,114 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:soc:contract:policy.v1",
+  "title":"SOC Identity, Authority & Policy Contract v1",
+  "description":"Generic, domain-agnostic policy evaluation contract mapping Proposed Action -> Trusted Principal, Resource, Action, Approval & Ledger Registries -> Evidence -> Verdict.",
+  "type":"object","additionalProperties":false,"required":["schema","policy_id","version","governance_model","tenant_id","roles","principals",
+  "action_catalog","resources","mission_ledgers","evidence_store","approval_store","rules"],"properties":{"schema":{"type":"string",
+  "const":"urn:soc:contract:policy.v1"},"policy_id":{"type":"string","pattern":"^pol_[a-z0-9][a-z0-9_-]{2,62}$"},"version":{"type":"string",
+  "pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[a-zA-Z0-9.-]+)?$"},"governance_model":{"enum":["individual","team",
+  "enterprise","managed_service","autonomous","federated"]},"tenant_id":{"type":"string","pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},
+  "federated_trusted_tenants":{"type":"array","uniqueItems":true,"items":{"type":"string","pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"}},"roles":{
+  "type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/role_definition"}},"principals":{
+  "description":"Authoritative principal registry established by the control plane.","type":"object","minProperties":1,"propertyNames":{
+  "pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"additionalProperties":{"$ref":"#/$defs/principal_record"}},"action_catalog":{
+  "description":"Authoritative control-plane classification of action risk, reversibility, and untrusted-airgap consequentiality.",
+  "type":"object","minProperties":1,"propertyNames":{"pattern":"^[a-z][a-z0-9_.:-]{1,63}$"},"additionalProperties":{"type":"object",
+  "additionalProperties":false,"required":["risk_level","reversibility","consequential_category","min_cost_usd"],"properties":{"risk_level":{
+  "enum":["low","medium","high","critical"]},"reversibility":{"enum":["reversible","compensated","irreversible"]},"consequential_category":{
+  "enum":["none","spend","deploy","external_send","authority_mutation","production_mutation"]},"min_cost_usd":{"type":"number","minimum":0}}}},
+  "resources":{"description":"Authoritative control-plane resource registry.","type":"object","minProperties":1,"additionalProperties":{
+  "type":"object","additionalProperties":false,"required":["tenant_id","environment","visibility"],"properties":{"tenant_id":{"type":"string",
+  "pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},"environment":{"enum":["sandbox","development","staging","production","airgapped"]},"visibility":{
+  "enum":["private","federated_shared"]}}}},"mission_ledgers":{
+  "description":"Authoritative control-plane mission spend, reserved-in-flight spend, limit, and ownership bindings.","type":"object",
+  "minProperties":1,"propertyNames":{"pattern":"^msn_[a-z0-9][a-z0-9_-]{1,62}$"},"additionalProperties":{"type":"object",
+  "additionalProperties":false,"required":["tenant_id","authorized_principals","authorized_resources","spent_usd","reserved_usd","limit_usd"],
+  "properties":{"tenant_id":{"type":"string","pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},"authorized_principals":{"type":"array","minItems":1,
+  "uniqueItems":true,"items":{"type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"}},"authorized_resources":{"type":"array","minItems":1,
+  "uniqueItems":true,"items":{"type":"string","minLength":1}},"spent_usd":{"type":"number","minimum":0},"reserved_usd":{"type":"number",
+  "minimum":0},"limit_usd":{"type":"number","minimum":0},"overrun_locked":{"type":"boolean"},"active_reservations":{"type":"object",
+  "propertyNames":{"pattern":"^rsv_[a-f0-9]{32}$"},"additionalProperties":{"type":"object","additionalProperties":false,"required":[
+  "reservation_id","mission_id","principal_id","reserved_cost_usd","approved_cost_cap_usd","status"],"properties":{"reservation_id":{
+  "type":"string","pattern":"^rsv_[a-f0-9]{32}$"},"mission_id":{"type":"string","pattern":"^msn_[a-z0-9][a-z0-9_-]{1,62}$"},"principal_id":{
+  "type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"reserved_cost_usd":{"type":"number","minimum":0},"approved_cost_cap_usd":{
+  "type":"number","minimum":0},"status":{"enum":["open","settled","rolled_back","overrun"]}}}}}}},"evidence_store":{
+  "description":"Authoritative control-plane store of verified evidence receipts bound to exact artifact revisions.","type":"object",
+  "propertyNames":{"pattern":"^evd_[a-z0-9][a-z0-9_-]{2,62}$"},"additionalProperties":{"type":"object","additionalProperties":false,"required":[
+  "evidence_id","kind","issuer_principal_id","locator","digest","artifact_revision"],"properties":{"evidence_id":{"type":"string",
+  "pattern":"^evd_[a-z0-9][a-z0-9_-]{2,62}$"},"kind":{"type":"string","pattern":"^[a-z][a-z0-9_-]{1,63}$"},"issuer_principal_id":{
+  "type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"locator":{"type":"string","minLength":3},"digest":{"type":"string",
+  "pattern":"^sha256:[a-f0-9]{64}$"},"artifact_revision":{"type":"string","pattern":"^([a-f0-9]{40}|sha256:[a-f0-9]{64})$"}}}},"approval_store":{
+  "description":"Authoritative control-plane store of issued approval grants (requests pass only approval_ids and cannot forge grant payloads).",
+  "type":"object","propertyNames":{"pattern":"^apr_[a-z0-9][a-z0-9_-]{2,62}$"},"additionalProperties":{"$ref":"#/$defs/approval_grant"}},
+  "rules":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/policy_rule"}},"delegations":{"type":"array","items":{
+  "$ref":"#/$defs/delegation_grant"}},"evaluation_request":{"$ref":"#/$defs/evaluation_request"}},"allOf":[{"if":{"properties":{
+  "governance_model":{"not":{"const":"federated"}}},"required":["governance_model"]},"then":{"not":{"required":["federated_trusted_tenants"]}}}],
+  "$defs":{"role_definition":{"type":"object","additionalProperties":false,"required":["actor_kinds","allowed_actions","allowed_environments",
+  "max_budget_usd","can_approve","untrusted_input_exposed"],"properties":{"actor_kinds":{"type":"array","minItems":1,"uniqueItems":true,"items":{
+  "enum":["human","service","agent","federated_principal"]}},"allowed_actions":{"type":"array","minItems":1,"uniqueItems":true,"items":{
+  "type":"string","pattern":"^[a-z][a-z0-9_.:-]{1,63}$"}},"allowed_environments":{"type":"array","minItems":1,"uniqueItems":true,"items":{
+  "enum":["sandbox","development","staging","production","airgapped"]}},"max_budget_usd":{"type":"number","minimum":0},"can_approve":{
+  "type":"boolean"},"can_authorize_contract_weakening":{"type":"boolean"},"untrusted_input_exposed":{"type":"boolean"}}},"principal_record":{
+  "type":"object","additionalProperties":false,"required":["tenant_id","actor_kind","assigned_roles"],"properties":{"tenant_id":{"type":"string",
+  "pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},"actor_kind":{"enum":["human","service","agent","federated_principal"]},"assigned_roles":{
+  "type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},"model_family":{"type":["string","null"]}}},
+  "policy_rule":{"type":"object","additionalProperties":false,"required":["rule_id","actions","environments","risk_levels","reversibility",
+  "effect"],"properties":{"rule_id":{"type":"string","pattern":"^rul_[a-z0-9][a-z0-9_-]{1,62}$"},"actions":{"type":"array","minItems":1,
+  "uniqueItems":true,"items":{"type":"string","pattern":"^(\\*|[a-z][a-z0-9_.:-]{1,63})$"}},"environments":{"type":"array","minItems":1,
+  "uniqueItems":true,"items":{"enum":["sandbox","development","staging","production","airgapped"]}},"risk_levels":{"type":"array","minItems":1,
+  "uniqueItems":true,"items":{"enum":["low","medium","high","critical"]}},"reversibility":{"type":"array","minItems":1,"uniqueItems":true,
+  "items":{"enum":["reversible","compensated","irreversible"]}},"max_action_cost_usd":{"type":"number","minimum":0},"required_evidence_kinds":{
+  "type":"array","uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9_-]{1,63}$"}},"effect":{"enum":["ALLOW","DENY",
+  "REQUIRE_APPROVAL","REQUIRE_EVIDENCE"]},"approval_requirement":{"type":"object","additionalProperties":false,"required":["quorum",
+  "approver_roles","require_distinct_principal","require_distinct_model_family","bind_artifact_revision"],"properties":{"quorum":{
+  "type":"integer","minimum":1,"maximum":10},"approver_roles":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string",
+  "minLength":1}},"require_distinct_principal":{"type":"boolean"},"require_distinct_model_family":{"type":"boolean"},"bind_artifact_revision":{
+  "type":"boolean","const":true}}}},"allOf":[{"if":{"properties":{"effect":{"const":"REQUIRE_APPROVAL"}},"required":["effect"]},"then":{
+  "required":["approval_requirement"]}}]},"delegation_grant":{"type":"object","additionalProperties":false,"required":["delegation_id",
+  "grantor_principal_id","grantor_role","grantee_principal_id","delegated_role","scoped_actions","scoped_resources","parameters_digest",
+  "artifact_revision","issued_at","expires_at","non_redelegatable"],"properties":{"delegation_id":{"type":"string",
+  "pattern":"^dlg_[a-z0-9][a-z0-9_-]{2,62}$"},"grantor_principal_id":{"type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},
+  "grantor_role":{"type":"string","minLength":1},"grantee_principal_id":{"type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},
+  "delegated_role":{"type":"string","minLength":1},"scoped_actions":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string",
+  "pattern":"^[a-z][a-z0-9_.:-]{1,63}$"}},"scoped_resources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string",
+  "minLength":1}},"parameters_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"artifact_revision":{"type":"string",
+  "pattern":"^([a-f0-9]{40}|sha256:[a-f0-9]{64})$"},"issued_at":{"type":"string","format":"date-time"},"expires_at":{"type":"string",
+  "format":"date-time"},"non_redelegatable":{"type":"boolean","const":true}}},"approval_grant":{"type":"object","additionalProperties":false,
+  "required":["approval_id","approver_principal_id","approver_role","target_kind","issued_at","expires_at","consumed","evidence_refs"],
+  "properties":{"approval_id":{"type":"string","pattern":"^apr_[a-z0-9][a-z0-9_-]{2,62}$"},"approver_principal_id":{"type":"string",
+  "pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"approver_role":{"type":"string","minLength":1},"target_kind":{"enum":["policy_action",
+  "verification_contract","prose_exception"]},"scoped_mission_id":{"type":"string","pattern":"^msn_[a-z0-9][a-z0-9_-]{1,62}$"},"scoped_rule_id":{
+  "type":"string","pattern":"^cor_[a-z0-9][a-z0-9_-]{2,62}$"},"approved_rule_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},
+  "scoped_requester_principal_id":{"type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"scoped_action":{"type":"string",
+  "pattern":"^[a-z][a-z0-9_.:-]{1,63}$"},"scoped_resource":{"type":"string","minLength":1},"scoped_grantee_principal_id":{"type":["string","null"
+  ],"pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"scoped_target_role_grant":{"type":["string","null"]},"max_approved_cost_usd":{"type":"number",
+  "minimum":0},"parameters_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"artifact_revision":{"type":"string",
+  "pattern":"^([a-f0-9]{40}|sha256:[a-f0-9]{64})$"},"scoped_contract_id":{"type":"string","pattern":"^vfc_[a-z0-9][a-z0-9_-]{2,62}$"},
+  "approved_contract_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"issued_at":{"type":"string","format":"date-time"},
+  "expires_at":{"type":"string","format":"date-time"},"consumed":{"type":"boolean"},"evidence_refs":{"type":"array","minItems":1,
+  "uniqueItems":true,"items":{"type":"string","minLength":3}}},"allOf":[{"if":{"properties":{"target_kind":{"const":"policy_action"}},
+  "required":["target_kind"]},"then":{"required":["scoped_mission_id","scoped_requester_principal_id","scoped_action","scoped_resource",
+  "max_approved_cost_usd","parameters_digest","artifact_revision"]}},{"if":{"properties":{"target_kind":{"const":"prose_exception"}},"required":[
+  "target_kind"]},"then":{"required":["scoped_rule_id","approved_rule_digest"]}},{"if":{"properties":{"target_kind":{
+  "const":"verification_contract"}},"required":["target_kind"]},"then":{"required":["scoped_contract_id","approved_contract_digest"]}}]},
+  "evaluation_request":{"type":"object","additionalProperties":false,"required":["request_id","evaluated_at","principal","proposed_action",
+  "scope","risk","budget","evidence_ids","approval_ids"],"properties":{"request_id":{"type":"string","pattern":"^req_[a-z0-9][a-z0-9_-]{2,62}$"},
+  "evaluated_at":{"type":"string","format":"date-time"},"principal":{"type":"object","additionalProperties":false,"required":["principal_id",
+  "tenant_id","actor_kind","role"],"properties":{"principal_id":{"type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"tenant_id":{
+  "type":"string","pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},"actor_kind":{"enum":["human","service","agent","federated_principal"]},"role":{
+  "type":"string","minLength":1},"model_family":{"type":["string","null"]},"delegation_id":{"type":["string","null"]}}},"proposed_action":{
+  "type":"object","additionalProperties":false,"required":["action","parameters_digest","artifact_revision"],"properties":{"action":{
+  "type":"string","pattern":"^[a-z][a-z0-9_.:-]{1,63}$"},"grantee_principal_id":{"type":["string","null"],
+  "pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"target_role_grant":{"type":["string","null"]},"parameters_digest":{"type":"string",
+  "pattern":"^sha256:[a-f0-9]{64}$"},"artifact_revision":{"type":"string","pattern":"^([a-f0-9]{40}|sha256:[a-f0-9]{64})$"}}},"scope":{
+  "type":"object","additionalProperties":false,"required":["resource_tenant_id","resource_id","environment","visibility"],"properties":{
+  "resource_tenant_id":{"type":"string","pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},"resource_id":{"type":"string","minLength":1},"environment":{
+  "enum":["sandbox","development","staging","production","airgapped"]},"visibility":{"enum":["private","federated_shared"]}}},"risk":{
+  "type":"object","additionalProperties":false,"required":["level","reversibility"],"properties":{"level":{"enum":["low","medium","high",
+  "critical"]},"reversibility":{"enum":["reversible","compensated","irreversible"]}}},"budget":{"type":"object","additionalProperties":false,
+  "required":["mission_id","estimated_cost_usd","mission_spent_usd","mission_limit_usd"],"properties":{"mission_id":{"type":"string",
+  "pattern":"^msn_[a-z0-9][a-z0-9_-]{1,62}$"},"estimated_cost_usd":{"type":"number","minimum":0},"mission_spent_usd":{"type":"number","minimum":0
+  },"mission_limit_usd":{"type":"number","minimum":0}}},"evidence_ids":{
+  "description":"References by ID into policy.evidence_store (callers cannot self-assert evidence kinds or digests).","type":"array",
+  "uniqueItems":true,"items":{"type":"string","pattern":"^evd_[a-z0-9][a-z0-9_-]{2,62}$"}},"approval_ids":{
+  "description":"References by ID into policy.approval_store (callers cannot supply raw grant objects).","type":"array","uniqueItems":true,
+  "items":{"type":"string","pattern":"^apr_[a-z0-9][a-z0-9_-]{2,62}$"}}}}}}

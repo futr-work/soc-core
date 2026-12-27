@@ -1,0 +1,71 @@
+{
+  "expected_rejection_code": "MISSING_NONHUMAN_MODEL_FAMILY",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "chief_security_approver"
+      ]
+    },
+    {
+      "path": [
+        "roles",
+        "builder_worker",
+        "untrusted_input_exposed"
+      ],
+      "value": false
+    },
+    {
+      "path": [
+        "principals",
+        "prn_chief_sec"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_agent_reviewer_fam_x"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_relabel"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_tamper"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_authorized_weaken_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prose_exc_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_noninc_57"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prod_001",
+        "approver_principal_id"
+      ],
+      "value": "prn_agent_reviewer_nofam"
+    }
+  ],
+  "document_sha256": "5682d974e7af60495bb9822d72a21e8404ee60f16261c491c0dfb8f6dfe45579"
+}

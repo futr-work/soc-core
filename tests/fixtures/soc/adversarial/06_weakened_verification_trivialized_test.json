@@ -1,0 +1,22 @@
+{
+  "expected_rejection_code": "WEAKENED_VERIFICATION_CONTRACT_DENIED",
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [
+    {
+      "path": [
+        "negative_tests",
+        0,
+        "fault_injected"
+      ],
+      "value": "Trivialized noop check"
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "approval_id"
+      ],
+      "value": "apr_vfc_weaken_triv"
+    }
+  ],
+  "document_sha256": "366e7fcceec3eb9de51be7b328774aaffd3fe805711a2789e9609101a60e64d0"
+}

@@ -1,0 +1,51 @@
+{
+  "expected_rejection_code": "ACTION_COST_UNDERSTATED_SPOOF_DETECTED",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "chief_security_approver"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_chief_sec"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_agent_reviewer_fam_x"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_authorized_weaken_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prose_exc_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_noninc_57"
+      ]
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "budget",
+        "estimated_cost_usd"
+      ],
+      "value": 0.0
+    }
+  ],
+  "document_sha256": "1f029917d0492222e1e2e93ff42450897e9a96371706ff6f0846130fe5f79545"
+}

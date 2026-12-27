@@ -1,0 +1,20 @@
+{"schema":"urn:soc:contract:playbook.v1","playbook_id":"plb_opt_arena_hillclimb","version":"1.0.0",
+  "tenant_id":"tnt_alpha","category":"optimization","registration_source":{"kind":"capability_package",
+  "manifest_id":"capability-optimizer-v1","capability_contract_ref":"urn:soc:capability:package.v1"},
+  "allow_authority_expansion":false,"inputs":[{"name":"baseline_artifact","format":"json","required":true}],
+  "outputs":[{"name":"winning_candidate","format":"json"},{"name":"router_eval_telemetry","format":"json"}],
+  "required_permissions":["artifact.build"],"evidence_requirements":[{"kind":"verification_receipt",
+  "verification_contract_id":"vfc_policy_gate_suite"}],"cost_bounds":{"max_cost_usd":12.0,"max_tokens":64000,
+  "max_duration_seconds":900},"stopping_conditions":{"max_iterations":5,"stop_on_verification_pass":true,
+  "halt_on_policy_deny":true,"no_progress_patience":2},"steps":[{"step_id":"frame_and_fanout",
+  "role_tier":"builder","context_pack_id":"ctx_01_contract_verify","depends_on":[],
+  "different_family_from_step":null},{"step_id":"cross_family_judge","role_tier":"auditor",
+  "context_pack_id":"ctx_01_contract_verify","depends_on":["frame_and_fanout"],
+  "different_family_from_step":"frame_and_fanout"}],"optimization_strategy":{"mode":"hill_climb_with_arena",
+  "frozen_eval":{
+  "eval_dataset_digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "metric_name":"pass_rate","direction":"maximize","min_improvement_delta":0.02,
+  "eval_immutable_during_run":true},"rollback_on_regression":true,"arena_spec":{"candidate_count":3,
+  "require_isolated_worktrees":true,"require_diverse_model_families":true,"rubric_criteria":[
+  "Passes frozen benchmark suite without regression","Zero policy or exclusion violations",
+  "Lowest p95 token cost per accepted outcome"],"emit_router_eval_telemetry":true}}}

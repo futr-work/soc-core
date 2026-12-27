@@ -1,0 +1,39 @@
+{
+  "expected_rejection_code": "APPROVAL_REQUESTER_PRINCIPAL_MISMATCH",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "principal_id"
+      ],
+      "value": "prn_platform_arch"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "actor_kind"
+      ],
+      "value": "human"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "role"
+      ],
+      "value": "release_approver"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "model_family"
+      ],
+      "value": null
+    }
+  ],
+  "document_sha256": "3556d22900f49c4c602e6e9937648e6eb389c0ba18630862af9febac01e3caa9"
+}

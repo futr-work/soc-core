@@ -1,0 +1,15 @@
+{"schema":"urn:soc:contract:context-pack.v1","context_pack_id":"ctx_t1_01_isolate_pool",
+  "tenant_id":"tnt_01_operator","stage_id":"01_pool_scheduler_gate","stage_order":1,
+  "one_job":"Implement fail-closed worker pool tenant allowlist without loading historical logs","inputs":[{
+  "name":"policy","kind":"working","locator":"policy.json","locator_type":"file","required":true}],
+  "preconditions":[{"check_id":"pre_clean_wt","description":"Isolated git worktree active","fail_closed":true}
+  ],"exclusions":{"do_not_read_globs":["excluded_noise/**","legacy_dumps/**"],"prohibited_surfaces":[
+  "raw_storage_crawl"],"rationale":"Keep cold-start orientation lean and exclude unverified legacy dumps"},
+  "budget":{"max_context_tokens":6000,"max_stage_cost_usd":1.0,"max_wall_seconds":300,
+  "calibration_basis":"pilot_measured"},"assertions":[{"assertion_id":"ast_deny_unlisted_tenant",
+  "predicate":"Scheduler rejects cross-tenant worker pool dispatch"}],"verification":{
+  "verification_contract_id":"vfc_t1_pool_isolation","gate_mode":"deterministic_script","stop_on_fail":true},
+  "recovery":{"max_retries":2,"on_exhausted":"emit_blocker",
+  "rollback_strategy":"Revert worktree branch and keep blocker receipt"},"handoff":{"output_artifacts":[
+  "outputs/scheduler_gate_receipt.json"],"next_stage_id":null,"retain_in_context":[{
+  "locator":"outputs/scheduler_gate_receipt.json","locator_type":"file"}]}}

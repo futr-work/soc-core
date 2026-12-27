@@ -1,0 +1,55 @@
+{
+  "expected_rejection_code": "UNSAFE_LOCATOR_PATH",
+  "base_fixture": "03_context-pack.v1.json",
+  "edits": [
+    {
+      "path": [
+        "inputs",
+        2,
+        "name"
+      ],
+      "value": "wildcard_locator"
+    },
+    {
+      "path": [
+        "inputs",
+        2,
+        "kind"
+      ],
+      "value": "working"
+    },
+    {
+      "path": [
+        "inputs",
+        2,
+        "locator"
+      ],
+      "value": "bundles/*/policy.json"
+    },
+    {
+      "path": [
+        "inputs",
+        2,
+        "locator_type"
+      ],
+      "value": "file"
+    },
+    {
+      "path": [
+        "inputs",
+        2,
+        "required"
+      ],
+      "value": false
+    },
+    {
+      "path": [
+        "exclusions",
+        "do_not_read_globs",
+        4
+      ],
+      "value": "**/*.raw_transcript.jsonl"
+    }
+  ],
+  "document_sha256": "759ec2c0929b2a2c7d9324acb36c32a88b33f3f5dd501afe11e67100ca996a70"
+}

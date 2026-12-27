@@ -1,0 +1,19 @@
+{
+  "expected_rejection_code": "SCHEMA_VIOLATION",
+  "base_fixture": "06_correction-rule.v1.json",
+  "edits": [
+    {
+      "path": [
+        "enforcement_level"
+      ],
+      "value": "prompt_instructions"
+    },
+    {
+      "path": [
+        "enforcement_rank"
+      ],
+      "value": 9
+    }
+  ],
+  "document_sha256": "b9c98102d789b2161ee9c9d5c06c3b392ff36d544238463b80ad692aa6fa7f62"
+}

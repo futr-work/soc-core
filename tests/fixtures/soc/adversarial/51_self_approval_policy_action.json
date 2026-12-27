@@ -1,0 +1,90 @@
+{
+  "expected_rejection_code": "SELF_APPROVAL_PROHIBITED",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "approval_store",
+        "apr_prod_001",
+        "scoped_requester_principal_id"
+      ],
+      "value": "prn_platform_arch"
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_staging_001",
+        "scoped_requester_principal_id"
+      ],
+      "value": "prn_platform_arch"
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_self_51"
+      ],
+      "value": {
+        "approval_id": "apr_self_51",
+        "approver_principal_id": "prn_platform_arch",
+        "approver_role": "release_approver",
+        "target_kind": "policy_action",
+        "scoped_mission_id": "msn_001",
+        "scoped_action": "release.promote",
+        "scoped_resource": "svc_control_api",
+        "scoped_grantee_principal_id": null,
+        "scoped_target_role_grant": null,
+        "max_approved_cost_usd": 5.0,
+        "parameters_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "artifact_revision": "1111111111111111111111111111111111111111",
+        "issued_at": "2026-12-25T05:30:00Z",
+        "expires_at": "2026-12-25T07:00:00Z",
+        "consumed": false,
+        "evidence_refs": [
+          "store://receipts/rcp_001.json"
+        ],
+        "scoped_requester_principal_id": "prn_platform_arch"
+      }
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "principal_id"
+      ],
+      "value": "prn_platform_arch"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "actor_kind"
+      ],
+      "value": "human"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "role"
+      ],
+      "value": "release_approver"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "model_family"
+      ],
+      "value": null
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "approval_ids",
+        0
+      ],
+      "value": "apr_self_51"
+    }
+  ],
+  "document_sha256": "792da6e98d8b38192fb17556ecb481e7df00b29eb94ca289ba856f560147aa3f"
+}

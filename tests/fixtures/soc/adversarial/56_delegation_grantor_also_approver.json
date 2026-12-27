@@ -1,0 +1,15 @@
+{
+  "expected_rejection_code": "DELEGATION_GRANTOR_APPROVAL_PROHIBITED",
+  "base_fixture": "07_policy_attenuated_delegation.v1.json",
+  "edits": [
+    {
+      "path": [
+        "delegations",
+        0,
+        "grantor_principal_id"
+      ],
+      "value": "prn_reviewer_09"
+    }
+  ],
+  "document_sha256": "13ce4196af38dc8e87b35a9df321ec4eae0d6943cbde1a4f6dc23280d385ce1a"
+}

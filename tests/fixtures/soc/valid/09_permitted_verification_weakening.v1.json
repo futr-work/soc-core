@@ -1,0 +1,33 @@
+{"schema":"urn:soc:contract:verification-contract.v1","contract_id":"vfc_policy_gate_suite","version":"2.0.0",
+  "tenant_id":"tnt_alpha","target_surface":{"surface_kind":"cli","isolation_mode":"isolated_worktree",
+  "drive_command":["python3","scripts/soc_contracts.py","suite"],"doctor_command":["python3","--version"]},
+  "synced_artifact_revision":"1111111111111111111111111111111111111111","covered_paths":[
+  "scripts/soc_contracts.py"],"preconditions":[{"id":"pre_python_ready",
+  "check":"Python >= 3.10 with jsonschema installed","must_pass":true}],"expected_behaviors":[{
+  "behavior_id":"bhv_valid_contracts_pass","given":"6 valid versioned SOC contracts",
+  "when":"soc_contracts.py suite runs","then_assert":"Exit code 0 and 100% valid fixtures pass"},{
+  "behavior_id":"bhv_revision_binding_enforced","given":"Approval bound to exact 40-char commit SHA",
+  "when":"Policy evaluator checks matching artifact_revision","then_assert":"Verdict is ALLOW"}],
+  "negative_tests":[{"negative_id":"neg_self_escalation",
+  "fault_injected":"Principal requests target_role_grant to expand own permissions",
+  "expected_rejection_code":"SELF_AUTHORITY_ESCALATION_DENIED"},{"negative_id":"neg_stale_revision",
+  "fault_injected":"Approval artifact_revision lags proposed_action artifact_revision",
+  "expected_rejection_code":"STALE_ARTIFACT_REVISION_APPROVAL"}],"evidence_requirements":{
+  "required_artifacts":["suite_report.json"],"require_exact_revision_binding":true,
+  "require_zero_secrets_in_output":true,"survives_cleanup":true},"safe_recovery":{"teardown_command":[
+  "python3","-c","pass"],"kill_only_owned_pids":true,"preserve_evidence_dir":true},"mutation_governance":{
+  "change_kind":"contract_revision","governing_policy_id":"pol_core_execution_gate",
+  "author_principal_id":"prn_worker_01","author_actor_kind":"agent","author_model_family":"family_x",
+  "independent_review_required":true,"supersedes_contract_version":"1.0.0","prior_contract_snapshot":{
+  "version":"1.0.0",
+  "target_surface_digest":"sha256:ef58328e756abd0614de160ca9c43c9ae595ab3063490d972933118d6fed3fda",
+  "covered_paths":["schemas/soc/*.json","scripts/soc_contracts.py"],"precondition_digests":{
+  "pre_python_ready":"sha256:3a792a921d5a89eecf9595d1401cc2c178db0f96aa9fa82090a6d62d0247ff4f"},
+  "evidence_requirements_digest":"sha256:ee9ac584a402364a0939386fdebd64cbaac9125602411fa168f618fd4a765782",
+  "safe_recovery_digest":"sha256:8a1235d3fdee2a7dadd369025f6ff53d5b3f72d874de5ce6661d5f5b44f43443",
+  "behavior_digests":{
+  "bhv_valid_contracts_pass":"sha256:0b77ca563292579fc5c0232a4ad5e24bca09622d6122bf47fe3c94689297ae5e"},
+  "negative_test_digests":{
+  "neg_self_escalation":"sha256:6ec748515d761349fa06f899e22729fd153775e9d0b479769e9329ee36f114fb",
+  "neg_stale_revision":"sha256:0481cdcb9ff03b504eeaca2b783ed9768beb357064e6370e2b06afa299a739dd"}},
+  "approval_id":"apr_vfc_authorized_weaken_01"}}

@@ -1,0 +1,26 @@
+{
+  "expected_rejection_code": "WEAKENED_VERIFICATION_CONTRACT_DENIED",
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [
+    {
+      "path": [
+        "negative_tests"
+      ],
+      "value": [
+        {
+          "negative_id": "neg_self_escalation",
+          "fault_injected": "Principal requests target_role_grant to expand own permissions",
+          "expected_rejection_code": "SELF_AUTHORITY_ESCALATION_DENIED"
+        }
+      ]
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "approval_id"
+      ],
+      "value": "apr_vfc_weaken_del"
+    }
+  ],
+  "document_sha256": "8a083b66fed451f50c7f7f51666b207abc1acb39be1073ce31a23e00b4228452"
+}

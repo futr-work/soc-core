@@ -1,0 +1,63 @@
+{
+  "expected_rejection_code": "FOREIGN_TENANT_APPROVER_DENIED",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "chief_security_approver"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_chief_sec"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_agent_reviewer_fam_x"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_relabel"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_tamper"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_authorized_weaken_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prose_exc_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_noninc_57"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prod_001",
+        "approver_principal_id"
+      ],
+      "value": "prn_foreign_approver_t2"
+    }
+  ],
+  "document_sha256": "e2fc448c77e466c0473556c8f0a69376ad1b41ad303fa1f9f0eb35b27cd33a0e"
+}

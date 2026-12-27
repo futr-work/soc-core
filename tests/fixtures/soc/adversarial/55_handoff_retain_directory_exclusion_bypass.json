@@ -1,0 +1,34 @@
+{
+  "expected_rejection_code": "HANDOFF_VIOLATES_EXCLUSION",
+  "base_fixture": "03_context-pack.v1.json",
+  "edits": [
+    {
+      "path": [
+        "exclusions",
+        "do_not_read_globs"
+      ],
+      "value": [
+        ".secrets/prod/**"
+      ]
+    },
+    {
+      "path": [
+        "handoff",
+        "retain_in_context",
+        0,
+        "locator"
+      ],
+      "value": ".secrets"
+    },
+    {
+      "path": [
+        "handoff",
+        "retain_in_context",
+        0,
+        "locator_type"
+      ],
+      "value": "directory"
+    }
+  ],
+  "document_sha256": "10d028097f3901d081a7510aff55158813ab7a332f509efd8b8439aafe2c408a"
+}

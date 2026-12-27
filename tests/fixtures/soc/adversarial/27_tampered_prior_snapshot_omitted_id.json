@@ -1,0 +1,34 @@
+{
+  "expected_rejection_code": "TAMPERED_PRIOR_CONTRACT_SNAPSHOT",
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [
+    {
+      "path": [
+        "negative_tests"
+      ],
+      "value": [
+        {
+          "negative_id": "neg_self_escalation",
+          "fault_injected": "Principal requests target_role_grant to expand own permissions",
+          "expected_rejection_code": "SELF_AUTHORITY_ESCALATION_DENIED"
+        }
+      ]
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "prior_contract_snapshot",
+        "negative_test_digests",
+        "neg_stale_revision"
+      ]
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "approval_id"
+      ],
+      "value": "apr_vfc_tamper"
+    }
+  ],
+  "document_sha256": "a9a6b8a011299297bbf897ad76a014bab8e0402d8d296995808deed680fb1f66"
+}

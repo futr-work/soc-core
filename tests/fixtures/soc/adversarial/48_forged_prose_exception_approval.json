@@ -1,0 +1,31 @@
+{
+  "expected_rejection_code": "UNAUTHORIZED_PROSE_EXCEPTION_APPROVER",
+  "base_fixture": "06_correction-rule.v1.json",
+  "edits": [
+    {
+      "path": [
+        "enforcement_level"
+      ],
+      "value": "docs"
+    },
+    {
+      "path": [
+        "enforcement_rank"
+      ],
+      "value": 8
+    },
+    {
+      "path": [
+        "prose_only_judgment_exception"
+      ],
+      "value": {
+        "approval_id": "apr_forged_prose_999",
+        "approved_by_principal_id": "prn_reviewer_09",
+        "approver_actor_kind": "human",
+        "judgment_only_justification": "Claimed judgment call without authoritative store approval",
+        "expires_at": "2026-12-26T00:00:00Z"
+      }
+    }
+  ],
+  "document_sha256": "28565480f9945f8c0ad59cc0a7c2be61d645687c2fc0cbf2476b5629d736c03a"
+}

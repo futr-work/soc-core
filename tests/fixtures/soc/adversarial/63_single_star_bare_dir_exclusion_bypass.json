@@ -1,0 +1,30 @@
+{
+  "expected_rejection_code": "INPUT_VIOLATES_EXCLUSION",
+  "base_fixture": "03_context-pack.v1.json",
+  "edits": [
+    {
+      "path": [
+        "inputs"
+      ],
+      "value": [
+        {
+          "name": "single_star_secret_file",
+          "kind": "working",
+          "locator": "module_a/secrets/token.json",
+          "locator_type": "file",
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "exclusions",
+        "do_not_read_globs"
+      ],
+      "value": [
+        "*/secrets"
+      ]
+    }
+  ],
+  "document_sha256": "177d9ca8ecc5086042f40d097bd1c7f63b54ff8a83afcbbeef5c77041c666bd3"
+}

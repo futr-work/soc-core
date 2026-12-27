@@ -1,0 +1,20 @@
+{"vfc_policy_gate_suite":{"schema":"urn:soc:contract:verification-contract.v1",
+  "contract_id":"vfc_policy_gate_suite","version":"1.0.0","tenant_id":"tnt_alpha","target_surface":{
+  "surface_kind":"cli","isolation_mode":"isolated_worktree","drive_command":["python3",
+  "scripts/soc_contracts.py","suite"],"doctor_command":["python3","--version"]},
+  "synced_artifact_revision":"1111111111111111111111111111111111111111","covered_paths":["schemas/soc/*.json",
+  "scripts/soc_contracts.py"],"preconditions":[{"id":"pre_python_ready",
+  "check":"Python >= 3.10 with jsonschema installed","must_pass":true}],"expected_behaviors":[{
+  "behavior_id":"bhv_valid_contracts_pass","given":"6 valid versioned SOC contracts",
+  "when":"soc_contracts.py suite runs","then_assert":"Exit code 0 and 100% valid fixtures pass"}],
+  "negative_tests":[{"negative_id":"neg_self_escalation",
+  "fault_injected":"Principal requests target_role_grant to expand own permissions",
+  "expected_rejection_code":"SELF_AUTHORITY_ESCALATION_DENIED"},{"negative_id":"neg_stale_revision",
+  "fault_injected":"Approval artifact_revision lags proposed_action artifact_revision",
+  "expected_rejection_code":"STALE_ARTIFACT_REVISION_APPROVAL"}],"evidence_requirements":{
+  "required_artifacts":["suite_report.json"],"require_exact_revision_binding":true,
+  "require_zero_secrets_in_output":true,"survives_cleanup":true},"safe_recovery":{"teardown_command":[
+  "python3","-c","pass"],"kill_only_owned_pids":true,"preserve_evidence_dir":true},"mutation_governance":{
+  "change_kind":"initial_discovery","governing_policy_id":"pol_core_execution_gate",
+  "author_principal_id":"prn_worker_01","author_actor_kind":"agent","author_model_family":"family_x",
+  "independent_review_required":true,"supersedes_contract_version":null,"approval_id":"apr_vfc_init_00"}}}

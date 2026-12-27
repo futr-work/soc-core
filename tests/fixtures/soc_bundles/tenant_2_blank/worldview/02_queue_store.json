@@ -1,0 +1,11 @@
+{"schema":"urn:soc:contract:worldview-node.v1","node_id":"wvn_t2_queue_store","tenant_id":"tnt_02_blank_org",
+  "node_kind":"object","title":"Transactional Work Queue Table",
+  "summary":"Stores validated work items keyed by idempotency digest.","operational_status":{
+  "status":"implemented","evidence_pointer":"repo://db/migrations/001_queue.sql",
+  "observed_at":"2026-12-25T05:40:00Z","owner_principal_id":"prn_t2_sre_lead","freshness_ttl_seconds":86400},
+  "effects":{"hits":[],"does_not_hit":[]},"provenance":{"rationale_epistemology":"documented",
+  "rationale_summary":"Unique index on payload_sha256 guarantees idempotent replay.","implements":["queue.v1"
+  ],"depends_on":[],"owned_by":"prn_t2_sre_lead","governed_by":["pol_t2_quorum_governance"],"verified_by":[
+  "vfc_t2_ingestor_check"],"introduced_by":"adr://0002-idempotent-queue","changed_because":[],"replaced":[],
+  "alternatives_considered":[],"evidence":[{"locator":"adr://0002-idempotent-queue",
+  "captured_at":"2026-12-20T00:00:00Z"}]}}

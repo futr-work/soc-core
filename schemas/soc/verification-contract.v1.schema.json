@@ -1,0 +1,55 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:soc:contract:verification-contract.v1",
+  "title":"SOC Verification Discovery & Continuous Maintenance Contract v1",
+  "description":"Generalizes automated verification discovery and maintenance across any connected surface with preconditions, expected behavior, negative tests, evidence requirements, safe recovery, and tamper-proof modification review.",
+  "type":"object","additionalProperties":false,"required":["schema","contract_id","version","tenant_id","target_surface",
+  "synced_artifact_revision","covered_paths","preconditions","expected_behaviors","negative_tests","evidence_requirements","safe_recovery",
+  "mutation_governance"],"properties":{"schema":{"type":"string","const":"urn:soc:contract:verification-contract.v1"},"contract_id":{
+  "type":"string","pattern":"^vfc_[a-z0-9][a-z0-9_-]{2,62}$"},"version":{"type":"string",
+  "pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[a-zA-Z0-9.-]+)?$"},"tenant_id":{"type":"string",
+  "pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},"registration_source":{"type":"object","additionalProperties":false,"required":["kind",
+  "manifest_id"],"properties":{"kind":{"enum":["soc_core","capability_package"]},"manifest_id":{"type":"string","minLength":2},
+  "capability_contract_ref":{"type":"string","pattern":"^(urn:[a-z0-9][a-z0-9:._-]{3,120}|https://[a-z0-9.-]+/[a-zA-Z0-9./_-]+\\.schema\\.json)$"
+  }},"allOf":[{"if":{"properties":{"kind":{"const":"capability_package"}},"required":["kind"]},"then":{"required":["capability_contract_ref"]}}]
+  },"target_surface":{"type":"object","additionalProperties":false,"required":["surface_kind","isolation_mode","drive_command","doctor_command"],
+  "properties":{"surface_kind":{"enum":["cli","http_api","web_ui","container_workload","state_machine","schema_bundle"]},"isolation_mode":{
+  "enum":["isolated_worktree","ephemeral_container","dedicated_port_and_datadir","stateless_in_memory"]},"drive_command":{"type":"array",
+  "minItems":1,"items":{"type":"string","minLength":1}},"doctor_command":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}}}},
+  "synced_artifact_revision":{"type":"string","pattern":"^([a-f0-9]{40}|sha256:[a-f0-9]{64})$"},"covered_paths":{"type":"array","minItems":1,
+  "uniqueItems":true,"items":{"type":"string","minLength":1}},"preconditions":{"type":"array","minItems":1,"items":{"type":"object",
+  "additionalProperties":false,"required":["id","check","must_pass"],"properties":{"id":{"type":"string","pattern":"^pre_[a-z0-9_-]{2,48}$"},
+  "check":{"type":"string","minLength":3},"must_pass":{"type":"boolean","const":true}}}},"expected_behaviors":{"type":"array","minItems":1,
+  "items":{"type":"object","additionalProperties":false,"required":["behavior_id","given","when","then_assert"],"properties":{"behavior_id":{
+  "type":"string","pattern":"^bhv_[a-z0-9_-]{2,48}$"},"given":{"type":"string","minLength":3},"when":{"type":"string","minLength":3},
+  "then_assert":{"type":"string","minLength":3}}}},"negative_tests":{
+  "description":"Fault-injection / adversarial assertions proving the check fails when the guarded behavior breaks.","type":"array","minItems":1,
+  "items":{"type":"object","additionalProperties":false,"required":["negative_id","fault_injected","expected_rejection_code"],"properties":{
+  "negative_id":{"type":"string","pattern":"^neg_[a-z0-9_-]{2,48}$"},"fault_injected":{"type":"string","minLength":5},"expected_rejection_code":{
+  "type":"string","minLength":2}}}},"evidence_requirements":{"type":"object","additionalProperties":false,"required":["required_artifacts",
+  "require_exact_revision_binding","require_zero_secrets_in_output","survives_cleanup"],"properties":{"required_artifacts":{"type":"array",
+  "minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":2}},"require_exact_revision_binding":{"type":"boolean","const":true},
+  "require_zero_secrets_in_output":{"type":"boolean","const":true},"survives_cleanup":{"type":"boolean","const":true}}},"safe_recovery":{
+  "type":"object","additionalProperties":false,"required":["teardown_command","kill_only_owned_pids","preserve_evidence_dir"],"properties":{
+  "teardown_command":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"kill_only_owned_pids":{"type":"boolean","const":true
+  },"preserve_evidence_dir":{"type":"boolean","const":true}}},"mutation_governance":{
+  "description":"Prevents agents from weakening verification contracts without independent policy-authorized review.","type":"object",
+  "additionalProperties":false,"required":["change_kind","governing_policy_id","author_principal_id","author_actor_kind","author_model_family",
+  "independent_review_required","supersedes_contract_version","approval_id"],"properties":{"change_kind":{"enum":["initial_discovery",
+  "contract_revision"]},"governing_policy_id":{"type":"string","pattern":"^pol_[a-z0-9][a-z0-9_-]{2,62}$"},"author_principal_id":{
+  "type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"author_actor_kind":{"enum":["human","service","agent","federated_principal"]},
+  "author_model_family":{"type":["string","null"]},"independent_review_required":{"type":"boolean","const":true},"supersedes_contract_version":{
+  "type":["string","null"]},"prior_contract_snapshot":{"type":"object","additionalProperties":false,"required":["version",
+  "target_surface_digest","covered_paths","precondition_digests","evidence_requirements_digest","safe_recovery_digest","behavior_digests",
+  "negative_test_digests"],"properties":{"version":{"type":"string",
+  "pattern":"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[a-zA-Z0-9.-]+)?$"},"target_surface_digest":{"type":"string",
+  "pattern":"^sha256:[a-f0-9]{64}$"},"covered_paths":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},
+  "precondition_digests":{"type":"object","minProperties":1,"propertyNames":{"pattern":"^pre_[a-z0-9_-]{2,48}$"},"additionalProperties":{
+  "type":"string","pattern":"^sha256:[a-f0-9]{64}$"}},"evidence_requirements_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},
+  "safe_recovery_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"behavior_digests":{"type":"object","minProperties":1,
+  "propertyNames":{"pattern":"^bhv_[a-z0-9_-]{2,48}$"},"additionalProperties":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}},
+  "negative_test_digests":{"type":"object","minProperties":1,"propertyNames":{"pattern":"^neg_[a-z0-9_-]{2,48}$"},"additionalProperties":{
+  "type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}}},"approval_id":{
+  "description":"Reference by ID into governing_policy.approval_store (prevents author-forged approval objects).","type":"string",
+  "pattern":"^apr_[a-z0-9][a-z0-9_-]{2,62}$"}},"allOf":[{"if":{"properties":{"change_kind":{"const":"initial_discovery"}},"required":[
+  "change_kind"]},"then":{"properties":{"supersedes_contract_version":{"type":"null"}}}},{"if":{"properties":{"change_kind":{
+  "const":"contract_revision"}},"required":["change_kind"]},"then":{"properties":{"supersedes_contract_version":{"type":"string","minLength":1}},
+  "required":["prior_contract_snapshot"]}}]}}}

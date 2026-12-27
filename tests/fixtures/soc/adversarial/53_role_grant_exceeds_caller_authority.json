@@ -1,0 +1,144 @@
+{
+  "expected_rejection_code": "ROLE_GRANT_EXCEEDS_CALLER_AUTHORITY",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "staging_lead",
+        "allowed_actions"
+      ],
+      "value": [
+        "artifact.build",
+        "release.promote",
+        "policy.grant_role"
+      ]
+    },
+    {
+      "path": [
+        "mission_ledgers",
+        "msn_001",
+        "authorized_principals"
+      ],
+      "value": [
+        "prn_worker_01",
+        "prn_service_01",
+        "prn_platform_arch",
+        "prn_staging_lead_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prod_001",
+        "scoped_requester_principal_id"
+      ],
+      "value": "prn_staging_lead_01"
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_staging_001",
+        "scoped_requester_principal_id"
+      ],
+      "value": "prn_staging_lead_01"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "principal_id"
+      ],
+      "value": "prn_staging_lead_01"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "actor_kind"
+      ],
+      "value": "human"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "role"
+      ],
+      "value": "staging_lead"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "model_family"
+      ],
+      "value": null
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "action"
+      ],
+      "value": "policy.grant_role"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "grantee_principal_id"
+      ],
+      "value": "prn_platform_arch"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "target_role_grant"
+      ],
+      "value": "chief_security_approver"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "scope",
+        "resource_id"
+      ],
+      "value": "svc_staging_api"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "scope",
+        "environment"
+      ],
+      "value": "staging"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "level"
+      ],
+      "value": "critical"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "reversibility"
+      ],
+      "value": "irreversible"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "budget",
+        "estimated_cost_usd"
+      ],
+      "value": 0.0
+    }
+  ],
+  "document_sha256": "e5cadf46a21262a872df4e023e6c217fe3d2d7f183de6b5128e52648086ead53"
+}

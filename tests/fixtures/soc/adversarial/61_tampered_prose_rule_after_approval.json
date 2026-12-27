@@ -1,0 +1,13 @@
+{
+  "expected_rejection_code": "PROSE_EXCEPTION_DIGEST_MISMATCH",
+  "base_fixture": "10_approved_prose_correction_rule.v1.json",
+  "edits": [
+    {
+      "path": [
+        "mistake_class"
+      ],
+      "value": "Tampered post-approval rule scope silently broadening prose exception"
+    }
+  ],
+  "document_sha256": "8a99b54c66ec44eaae74f464633854fc6810004d02ca60bb772a55aacb58d2ea"
+}

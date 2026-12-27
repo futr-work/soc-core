@@ -1,0 +1,17 @@
+{"schema":"urn:soc:contract:verification-contract.v1","contract_id":"vfc_t1_pool_isolation","version":"1.0.0",
+  "tenant_id":"tnt_01_operator","target_surface":{"surface_kind":"http_api",
+  "isolation_mode":"ephemeral_container","drive_command":["python3","scripts/soc_contracts.py","suite"],
+  "doctor_command":["python3","--version"]},
+  "synced_artifact_revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","covered_paths":[
+  "scheduler/pool_allowlist.ts"],"preconditions":[{"id":"pre_seed","check":"Ephemeral database initialized",
+  "must_pass":true}],"expected_behaviors":[{"behavior_id":"bhv_allow_internal",
+  "given":"Internal tenant match","when":"Dispatch requested","then_assert":"200 scheduled"}],
+  "negative_tests":[{"negative_id":"neg_block_external",
+  "fault_injected":"Unlisted tenant requests internal pool",
+  "expected_rejection_code":"CROSS_TENANT_ACCESS_DENIED"}],"evidence_requirements":{"required_artifacts":[
+  "dispatch_audit.json"],"require_exact_revision_binding":true,"require_zero_secrets_in_output":true,
+  "survives_cleanup":true},"safe_recovery":{"teardown_command":["python3","-c","pass"],
+  "kill_only_owned_pids":true,"preserve_evidence_dir":true},"mutation_governance":{
+  "change_kind":"initial_discovery","governing_policy_id":"pol_t1_operator_governance",
+  "author_principal_id":"prn_t1_worker","author_actor_kind":"agent","author_model_family":"family_alpha",
+  "independent_review_required":true,"supersedes_contract_version":null,"approval_id":"apr_t1_vfc_01"}}

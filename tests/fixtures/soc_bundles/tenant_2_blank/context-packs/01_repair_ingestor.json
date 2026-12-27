@@ -1,0 +1,14 @@
+{"schema":"urn:soc:contract:context-pack.v1","context_pack_id":"ctx_t2_01_repair_ingestor",
+  "tenant_id":"tnt_02_blank_org","stage_id":"01_repair_ingestor_schema","stage_order":1,
+  "one_job":"Tighten ingestor envelope validation and verify dead-letter drop","inputs":[{"name":"policy",
+  "kind":"working","locator":"policy.json","locator_type":"file","required":true}],"preconditions":[{
+  "check_id":"pre_sandbox","description":"Stateless sandbox ready","fail_closed":true}],"exclusions":{
+  "do_not_read_globs":["raw_captures/**","fixtures_archive/**"],"prohibited_surfaces":["production_db"],
+  "rationale":"Isolate repair stage from raw customer payload captures"},"budget":{"max_context_tokens":5000,
+  "max_stage_cost_usd":0.4,"max_wall_seconds":180,"calibration_basis":"contract_ceiling"},"assertions":[{
+  "assertion_id":"ast_zero_malformed","predicate":"Malformed payloads rejected with 422 before queue write"}],
+  "verification":{"verification_contract_id":"vfc_t2_ingestor_check","gate_mode":"deterministic_script",
+  "stop_on_fail":true},"recovery":{"max_retries":1,"on_exhausted":"abort_clean",
+  "rollback_strategy":"Drop ephemeral sandbox state"},"handoff":{"output_artifacts":[
+  "outputs/ingestor_verification.json"],"next_stage_id":null,"retain_in_context":[{
+  "locator":"outputs/ingestor_verification.json","locator_type":"file"}]}}

@@ -1,0 +1,20 @@
+{
+  "expected_rejection_code": "NON_INCREMENTING_CONTRACT_VERSION",
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [
+    {
+      "path": [
+        "version"
+      ],
+      "value": "1.0.0"
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "approval_id"
+      ],
+      "value": "apr_vfc_noninc_57"
+    }
+  ],
+  "document_sha256": "54a7be5f5c179b12e5d583634e74a3004cd1ab7d127a46009c1211e9c0d64ee2"
+}

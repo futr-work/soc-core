@@ -1,0 +1,34 @@
+{
+  "expected_rejection_code": "AGENT_DELEGATION_GRANTOR_DENIED",
+  "base_fixture": "07_policy_attenuated_delegation.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "builder_worker",
+        "allowed_actions"
+      ],
+      "value": [
+        "artifact.build",
+        "release.promote"
+      ]
+    },
+    {
+      "path": [
+        "delegations",
+        0,
+        "grantor_principal_id"
+      ],
+      "value": "prn_worker_01"
+    },
+    {
+      "path": [
+        "delegations",
+        0,
+        "grantor_role"
+      ],
+      "value": "builder_worker"
+    }
+  ],
+  "document_sha256": "e16aaaafbbd973697705ed7ce0e4669a18089db466251d506efbc4e01d11e187"
+}

@@ -1,0 +1,7 @@
+{
+  "expected_rejection_code": "MISSING_PRIOR_STORE_CONTEXT",
+  "use_prior_store": false,
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [],
+  "document_sha256": "46bb9d79020612347ad7a2b0b75142e6bdaeb2abac9f90e2bd6cda274d790d77"
+}

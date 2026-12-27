@@ -1,0 +1,22 @@
+{"schema":"urn:soc:contract:worldview-node.v1","node_id":"wvn_t1_pool_scheduler",
+  "tenant_id":"tnt_01_operator","node_kind":"process","title":"Control Plane Worker Pool Isolation Scheduler",
+  "summary":"Enforces fail-closed tenant allowlists and internal-only pool tags before dispatching container workloads.",
+  "process_flow":{"consumes":["wvn_t1_memory_sidecar"],"movement_steps":[
+  "Check pool compatibility tags and tenant allowlist",
+  "Verify policy.v1 authorization receipt before container dispatch"],"produces":["wvn_t1_memory_sidecar"]},
+  "operational_status":{"status":"planned",
+  "evidence_pointer":"doc://architecture-strategy#08-pooled-worker-caveat",
+  "observed_at":"2026-12-25T05:50:00Z","owner_principal_id":"prn_t1_owner","freshness_ttl_seconds":86400},
+  "effects":{"hits":[{"target_node_id":"wvn_t1_memory_sidecar",
+  "failure_mode":"Unclassified runs rejected from production ledger",
+  "verification_contract_id":"vfc_t1_pool_isolation","verification_command":["python3",
+  "scripts/soc_contracts.py","suite"]}],"does_not_hit":[]},"provenance":{
+  "rationale_epistemology":"documented",
+  "rationale_summary":"Prevent external workloads from scheduling onto internal pooled container workers.",
+  "implements":["policy.v1"],"depends_on":["wvn_t1_memory_sidecar"],"owned_by":"prn_t1_owner","governed_by":[
+  "pol_t1_operator_governance"],"verified_by":["vfc_t1_pool_isolation"],
+  "introduced_by":"doc://architecture-strategy#08","changed_because":[],"replaced":[],
+  "alternatives_considered":[{"option":"Prose-only scheduling convention",
+  "rejection_reason":"Prose alone is not isolation for multi-tenant container execution",
+  "epistemology":"documented"}],"evidence":[{"locator":"doc://architecture-strategy#08",
+  "captured_at":"2026-12-21T00:00:00Z"}]}}

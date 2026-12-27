@@ -1,0 +1,78 @@
+{
+  "expected_rejection_code": "DELEGATED_AUTHORITY_REDELEGATION_DENIED",
+  "base_fixture": "07_policy_attenuated_delegation.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "staging_lead",
+        "allowed_actions"
+      ],
+      "value": [
+        "artifact.build",
+        "release.promote",
+        "policy.grant_role"
+      ]
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "action"
+      ],
+      "value": "policy.grant_role"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "grantee_principal_id"
+      ],
+      "value": "prn_clean_service_02"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "target_role_grant"
+      ],
+      "value": "staging_lead"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "level"
+      ],
+      "value": "critical"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "reversibility"
+      ],
+      "value": "irreversible"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "budget",
+        "estimated_cost_usd"
+      ],
+      "value": 0.0
+    },
+    {
+      "path": [
+        "delegations",
+        0,
+        "scoped_actions"
+      ],
+      "value": [
+        "release.promote",
+        "policy.grant_role"
+      ]
+    }
+  ],
+  "document_sha256": "a212bc2e1df06b7630180395f61a5424b305dbb3f9fb18561a5010c9918ee60f"
+}

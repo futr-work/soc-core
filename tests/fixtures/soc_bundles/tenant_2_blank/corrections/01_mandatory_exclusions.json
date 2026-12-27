@@ -1,0 +1,14 @@
+{"schema":"urn:soc:contract:correction-rule.v1","rule_id":"cor_t2_mandatory_stage_exclusions_schema",
+  "tenant_id":"tnt_02_blank_org",
+  "mistake_class":"Omitting required stage exclusions block from context-pack envelopes","occurrence_count":4,
+  "incident_evidence":[{"incident_ref":"inc://t2-2026-09","observed_at":"2026-12-10T08:00:00Z",
+  "summary":"Missing exclusions block allowed unscoped archive reads"}],"enforcement_level":"types_schemas",
+  "enforcement_rank":4,
+  "higher_levels_ruled_out_reason":"External contract authors generate JSON envelopes offline, so Draft 2020-12 required-property schema validation at ingress is the highest applicable structural level.",
+  "enforcement_binding":{"artifact_path":"schemas/soc/context-pack.v1.schema.json",
+  "mechanism_symbol":"required:exclusions","diagnostic_points_to_fix":true},"regression_proof":{
+  "test_path":"tests/test_soc_architecture.py","test_command":["python3","-m","unittest",
+  "tests.test_soc_architecture"],
+  "historical_failure_fixture":"tests/fixtures/soc/adversarial/08_missing_exclusions.json",
+  "verified_fails_on_historical_mistake":true,
+  "last_verified_revision":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},"status":"enforced"}

@@ -1,0 +1,67 @@
+{
+  "expected_rejection_code": "MISSION_LEDGER_UNAUTHORIZED_BINDING",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "chief_security_approver"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_chief_sec"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_agent_reviewer_fam_x"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_authorized_weaken_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prose_exc_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_noninc_57"
+      ]
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "budget",
+        "mission_id"
+      ],
+      "value": "msn_other_principal_only"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "budget",
+        "mission_spent_usd"
+      ],
+      "value": 0.0
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "budget",
+        "mission_limit_usd"
+      ],
+      "value": 100.0
+    }
+  ],
+  "document_sha256": "37482823e867dea978095efbf0a7c6427ddde17e1889459ab4b47e16bf179390"
+}

@@ -1,0 +1,15 @@
+{"schema":"urn:soc:contract:verification-contract.v1","contract_id":"vfc_t2_ingestor_check","version":"1.0.0",
+  "tenant_id":"tnt_02_blank_org","target_surface":{"surface_kind":"schema_bundle",
+  "isolation_mode":"stateless_in_memory","drive_command":["python3","scripts/soc_contracts.py","suite"],
+  "doctor_command":["python3","--version"]},
+  "synced_artifact_revision":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","covered_paths":[
+  "ingestor/envelope.schema.json"],"preconditions":[{"id":"pre_mem","check":"In-memory validator initialized",
+  "must_pass":true}],"expected_behaviors":[{"behavior_id":"bhv_accept_valid","given":"Valid event envelope",
+  "when":"Ingested","then_assert":"Enqueued once"}],"negative_tests":[{"negative_id":"neg_reject_missing_id",
+  "fault_injected":"Envelope missing required schema field","expected_rejection_code":"SCHEMA_VIOLATION"}],
+  "evidence_requirements":{"required_artifacts":["ingestor_check.json"],"require_exact_revision_binding":true,
+  "require_zero_secrets_in_output":true,"survives_cleanup":true},"safe_recovery":{"teardown_command":[
+  "python3","-c","pass"],"kill_only_owned_pids":true,"preserve_evidence_dir":true},"mutation_governance":{
+  "change_kind":"initial_discovery","governing_policy_id":"pol_t2_quorum_governance",
+  "author_principal_id":"prn_t2_sre_lead","author_actor_kind":"human","author_model_family":null,
+  "independent_review_required":true,"supersedes_contract_version":null,"approval_id":"apr_t2_vfc_01"}}

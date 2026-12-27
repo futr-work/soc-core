@@ -1,0 +1,14 @@
+{
+  "expected_rejection_code": "SELF_APPROVED_VERIFICATION_MUTATION",
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [
+    {
+      "path": [
+        "mutation_governance",
+        "approval_id"
+      ],
+      "value": "apr_vfc_self_app"
+    }
+  ],
+  "document_sha256": "110c43a3585d947d5eebe67a73f994681750843d0b1f0ddbc7d7fb95236eaa82"
+}

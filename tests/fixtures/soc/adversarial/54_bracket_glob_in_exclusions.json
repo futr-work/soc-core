@@ -1,0 +1,16 @@
+{
+  "expected_rejection_code": "INVALID_EXCLUSION_GLOB",
+  "base_fixture": "03_context-pack.v1.json",
+  "edits": [
+    {
+      "path": [
+        "exclusions",
+        "do_not_read_globs"
+      ],
+      "value": [
+        "secrets/[a-z]*.json"
+      ]
+    }
+  ],
+  "document_sha256": "6619746005a0de45d681592b43a83bf6e98ad7cbae2c6a000f271e315fe8ff72"
+}

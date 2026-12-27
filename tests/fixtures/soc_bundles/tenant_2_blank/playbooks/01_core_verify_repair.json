@@ -1,0 +1,9 @@
+{"schema":"urn:soc:contract:playbook.v1","playbook_id":"plb_t2_core_verify_repair","version":"1.0.0",
+  "tenant_id":"tnt_02_blank_org","category":"operations","registration_source":{"kind":"soc_core",
+  "manifest_id":"soc-core-operations"},"allow_authority_expansion":false,"inputs":[{"name":"ingestor_patch",
+  "format":"json","required":true}],"outputs":[{"name":"verification_report","format":"json"}],
+  "required_permissions":["pipeline.verify"],"evidence_requirements":[{"kind":"contract_check",
+  "verification_contract_id":"vfc_t2_ingestor_check"}],"cost_bounds":{"max_cost_usd":1.5,"max_tokens":12000,
+  "max_duration_seconds":240},"stopping_conditions":{"max_iterations":2,"stop_on_verification_pass":true,
+  "halt_on_policy_deny":true,"no_progress_patience":1},"steps":[{"step_id":"sandbox_verify",
+  "role_tier":"deterministic","context_pack_id":"ctx_t2_01_repair_ingestor","depends_on":[]}]}

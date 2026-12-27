@@ -1,0 +1,39 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:soc:contract:context-pack.v1","title":"SOC ICM Context & Stage Contract v1",
+  "description":"Progressive context package contract with explicit Inputs, Preconditions, Exclusions ('Do Not Read'), empirical Budgets, Assertions, Verification, Recovery, Handoff, and model-router context-efficiency telemetry.",
+  "type":"object","additionalProperties":false,"required":["schema","context_pack_id","tenant_id","stage_id","stage_order","one_job","inputs",
+  "preconditions","exclusions","budget","assertions","verification","recovery","handoff"],"properties":{"schema":{"type":"string",
+  "const":"urn:soc:contract:context-pack.v1"},"context_pack_id":{"type":"string","pattern":"^ctx_[a-z0-9][a-z0-9_-]{2,62}$"},"tenant_id":{
+  "type":"string","pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},"stage_id":{"type":"string","pattern":"^[0-9]{2}_[a-z0-9][a-z0-9_-]{1,48}$"},
+  "stage_order":{"type":"integer","minimum":1,"maximum":99},"one_job":{"type":"string","minLength":5,"maxLength":140},"inputs":{"type":"array",
+  "minItems":1,"items":{"type":"object","additionalProperties":false,"required":["name","kind","locator","locator_type","required"],
+  "properties":{"name":{"type":"string","minLength":1},"kind":{"enum":["working","reference","schema","example"]},"locator":{"type":"string",
+  "minLength":1},"locator_type":{"enum":["file","directory"]},"required":{"type":"boolean"},"digest":{"type":"string",
+  "pattern":"^sha256:[a-f0-9]{64}$"}}}},"preconditions":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,
+  "required":["check_id","description","fail_closed"],"properties":{"check_id":{"type":"string","pattern":"^pre_[a-z0-9_-]{2,48}$"},
+  "description":{"type":"string","minLength":5},"command":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"fail_closed":{
+  "type":"boolean","const":true}}}},"exclusions":{
+  "description":"Explicit ICM 'Do Not Read' paths/globs/surfaces that an agent is prohibited from loading in this stage.","type":"object",
+  "additionalProperties":false,"required":["do_not_read_globs","prohibited_surfaces","rationale"],"properties":{"do_not_read_globs":{
+  "type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},"prohibited_surfaces":{"type":"array",
+  "uniqueItems":true,"items":{"type":"string","minLength":1}},"rationale":{"type":"string","minLength":5}}},"budget":{"type":"object",
+  "additionalProperties":false,"required":["max_context_tokens","max_stage_cost_usd","max_wall_seconds","calibration_basis"],"properties":{
+  "max_context_tokens":{"type":"integer","minimum":256},"max_stage_cost_usd":{"type":"number","minimum":0},"max_wall_seconds":{"type":"integer",
+  "minimum":1},"calibration_basis":{"enum":["empirical_p95","pilot_measured","contract_ceiling"]}}},"assertions":{"type":"array","minItems":1,
+  "items":{"type":"object","additionalProperties":false,"required":["assertion_id","predicate"],"properties":{"assertion_id":{"type":"string",
+  "pattern":"^ast_[a-z0-9_-]{2,48}$"},"predicate":{"type":"string","minLength":5}}}},"verification":{"type":"object",
+  "additionalProperties":false,"required":["verification_contract_id","gate_mode","stop_on_fail"],"properties":{"verification_contract_id":{
+  "type":"string","pattern":"^vfc_[a-z0-9][a-z0-9_-]{2,62}$"},"gate_mode":{"enum":["deterministic_script","cross_family_model","human_gate"]},
+  "stop_on_fail":{"type":"boolean","const":true}}},"recovery":{"type":"object","additionalProperties":false,"required":["max_retries",
+  "on_exhausted","rollback_strategy"],"properties":{"max_retries":{"type":"integer","minimum":0,"maximum":5},"on_exhausted":{"enum":[
+  "emit_blocker","escalate_policy_gate","abort_clean"]},"rollback_strategy":{"type":"string","minLength":5}}},"handoff":{"type":"object",
+  "additionalProperties":false,"required":["output_artifacts","next_stage_id","retain_in_context"],"properties":{"output_artifacts":{
+  "type":"array","minItems":1,"items":{"type":"string","minLength":1}},"next_stage_id":{"type":["string","null"],
+  "pattern":"^[0-9]{2}_[a-z0-9][a-z0-9_-]{1,48}$"},"retain_in_context":{"type":"array","items":{"type":"object","additionalProperties":false,
+  "required":["locator","locator_type"],"properties":{"locator":{"type":"string","minLength":1},"locator_type":{"enum":["file","directory"]}}}}}
+  },"telemetry":{"description":"Empirical model-router context-efficiency telemetry recorded on execution.","type":"object",
+  "additionalProperties":false,"required":["orientation_tokens","execution_tokens","verification_tokens","recovery_tokens",
+  "repeated_context_tokens","retrieval_precision","accepted_outcomes_count","accepted_outcomes_per_million_tokens"],"properties":{
+  "orientation_tokens":{"type":"integer","minimum":0},"execution_tokens":{"type":"integer","minimum":0},"verification_tokens":{"type":"integer",
+  "minimum":0},"recovery_tokens":{"type":"integer","minimum":0},"repeated_context_tokens":{"type":"integer","minimum":0},"retrieval_precision":{
+  "type":"number","minimum":0,"maximum":1},"accepted_outcomes_count":{"type":"integer","minimum":0},"accepted_outcomes_per_million_tokens":{
+  "type":"number","minimum":0}}}}}

@@ -1,0 +1,55 @@
+{
+  "expected_rejection_code": "INPUT_VIOLATES_EXCLUSION",
+  "base_fixture": "03_context-pack.v1.json",
+  "edits": [
+    {
+      "path": [
+        "inputs",
+        2,
+        "name"
+      ],
+      "value": "dot_slash_bypass"
+    },
+    {
+      "path": [
+        "inputs",
+        2,
+        "kind"
+      ],
+      "value": "working"
+    },
+    {
+      "path": [
+        "inputs",
+        2,
+        "locator"
+      ],
+      "value": "./secrets/api_token.json"
+    },
+    {
+      "path": [
+        "inputs",
+        2,
+        "locator_type"
+      ],
+      "value": "file"
+    },
+    {
+      "path": [
+        "inputs",
+        2,
+        "required"
+      ],
+      "value": false
+    },
+    {
+      "path": [
+        "exclusions",
+        "do_not_read_globs",
+        4
+      ],
+      "value": "**/*.raw_transcript.jsonl"
+    }
+  ],
+  "document_sha256": "bf39ee96e585f66a6a124898a467cac70f23d4d85f0450ed74254beefe78c31a"
+}

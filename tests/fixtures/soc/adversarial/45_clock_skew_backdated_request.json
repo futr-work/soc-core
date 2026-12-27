@@ -1,0 +1,50 @@
+{
+  "expected_rejection_code": "REQUEST_CLOCK_SKEW_REJECTED",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "chief_security_approver"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_chief_sec"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_agent_reviewer_fam_x"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_authorized_weaken_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prose_exc_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_noninc_57"
+      ]
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "evaluated_at"
+      ],
+      "value": "2026-12-25T05:00:00Z"
+    }
+  ],
+  "document_sha256": "9e52a9418f570685c7b9002d46ccd5a46525e84263f91211f3852d22c84021a9"
+}

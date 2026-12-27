@@ -1,0 +1,30 @@
+{
+  "expected_rejection_code": "UNSAFE_LOCATOR_PATH",
+  "base_fixture": "03_context-pack.v1.json",
+  "edits": [
+    {
+      "path": [
+        "inputs"
+      ],
+      "value": [
+        {
+          "name": "unsafe_uri_or_colon_locator",
+          "kind": "working",
+          "locator": "repo://a:b",
+          "locator_type": "file",
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "exclusions",
+        "do_not_read_globs"
+      ],
+      "value": [
+        "secrets/**"
+      ]
+    }
+  ],
+  "document_sha256": "209f66bd3ac7627cfa3e934dea46581d1529c3b02d81b3a288bea8b66b88296a"
+}

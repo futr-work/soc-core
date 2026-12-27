@@ -1,0 +1,30 @@
+{
+  "expected_rejection_code": "INPUT_VIOLATES_EXCLUSION",
+  "base_fixture": "03_context-pack.v1.json",
+  "edits": [
+    {
+      "path": [
+        "inputs"
+      ],
+      "value": [
+        {
+          "name": "nested_secret_file",
+          "kind": "working",
+          "locator": "nested/secrets/api_key.json",
+          "locator_type": "file",
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "exclusions",
+        "do_not_read_globs"
+      ],
+      "value": [
+        "**/secrets"
+      ]
+    }
+  ],
+  "document_sha256": "9c1f2ae9086fd6e5c3c2e894dceba3aa3618bf6cfad0a7684431744f08d7b01a"
+}

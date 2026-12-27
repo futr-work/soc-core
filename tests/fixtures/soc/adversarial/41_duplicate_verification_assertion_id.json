@@ -1,0 +1,29 @@
+{
+  "expected_rejection_code": "DUPLICATE_VERIFICATION_ASSERTION_ID",
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [
+    {
+      "path": [
+        "negative_tests"
+      ],
+      "value": [
+        {
+          "negative_id": "neg_self_escalation",
+          "fault_injected": "Trivialized shadow entry",
+          "expected_rejection_code": "SELF_AUTHORITY_ESCALATION_DENIED"
+        },
+        {
+          "negative_id": "neg_self_escalation",
+          "fault_injected": "Principal requests target_role_grant to expand own permissions",
+          "expected_rejection_code": "SELF_AUTHORITY_ESCALATION_DENIED"
+        },
+        {
+          "negative_id": "neg_stale_revision",
+          "fault_injected": "Approval artifact_revision lags proposed_action artifact_revision",
+          "expected_rejection_code": "STALE_ARTIFACT_REVISION_APPROVAL"
+        }
+      ]
+    }
+  ],
+  "document_sha256": "064acbe3e1367171cc8cf3fc28d3e0e1c30db2777b7a12826f9c447ea2b9ddf0"
+}

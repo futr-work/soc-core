@@ -1,0 +1,16 @@
+{"schema":"urn:soc:contract:worldview-node.v1","node_id":"wvn_t1_memory_sidecar",
+  "tenant_id":"tnt_01_operator","node_kind":"object","title":"Authenticated Memory Plane Sidecar",
+  "summary":"Local authenticated sidecar persisting durable receipts and provenance hashes.",
+  "operational_status":{"status":"live","evidence_pointer":"probe://memory-sidecar/health-200",
+  "evidence_digest":"sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "observed_at":"2026-12-25T05:57:00Z","owner_principal_id":"prn_t1_owner","freshness_ttl_seconds":3600},
+  "effects":{"hits":[{"target_node_id":"wvn_t1_pool_scheduler",
+  "failure_mode":"Run receipts fail durable read-back verification",
+  "verification_contract_id":"vfc_t1_pool_isolation","verification_command":["python3",
+  "scripts/soc_contracts.py","suite"]}],"does_not_hit":[]},"provenance":{
+  "rationale_epistemology":"documented",
+  "rationale_summary":"Survive model-family swaps without losing operational history.","implements":[
+  "memory.v1"],"depends_on":[],"owned_by":"prn_t1_owner","governed_by":["pol_t1_operator_governance"],
+  "verified_by":["vfc_t1_pool_isolation"],"introduced_by":"doc://architecture-strategy#06",
+  "changed_because":[],"replaced":["vendor_chat_history"],"alternatives_considered":[],"evidence":[{
+  "locator":"doc://architecture-strategy#06","captured_at":"2026-12-21T00:00:00Z"}]}}

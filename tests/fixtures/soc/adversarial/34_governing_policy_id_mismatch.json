@@ -1,0 +1,14 @@
+{
+  "expected_rejection_code": "GOVERNING_POLICY_ID_MISMATCH",
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [
+    {
+      "path": [
+        "mutation_governance",
+        "governing_policy_id"
+      ],
+      "value": "pol_wrong_other_policy"
+    }
+  ],
+  "document_sha256": "98238e4b0822e6592d7f8461ba462025d8a22f1a1f3d1faedf03f572ce89ddae"
+}

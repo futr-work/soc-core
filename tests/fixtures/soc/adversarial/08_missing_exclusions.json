@@ -1,0 +1,19 @@
+{"expected_rejection_code":"SCHEMA_VIOLATION","document":{"schema":"urn:soc:contract:context-pack.v1",
+  "context_pack_id":"ctx_01_contract_verify","tenant_id":"tnt_alpha","stage_id":"01_verify_contracts",
+  "stage_order":1,"one_job":"Validate stage contracts and reject excluded or ungrounded inputs","inputs":[{
+  "name":"policy_manifest","kind":"working","locator":"bundles/active/policy.json","locator_type":"file",
+  "required":true,"digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{
+  "name":"policy_schema","kind":"schema","locator":"schemas/soc/policy.v1.schema.json","locator_type":"file",
+  "required":true}],"preconditions":[{"check_id":"pre_schema_present",
+  "description":"Verify schema registry loads all 6 Draft 2020-12 SOC schemas","command":["python3",
+  "scripts/soc_contracts.py","suite"],"fail_closed":true}],"budget":{"max_context_tokens":8000,
+  "max_stage_cost_usd":0.5,"max_wall_seconds":120,"calibration_basis":"empirical_p95"},"assertions":[{
+  "assertion_id":"ast_zero_schema_errors",
+  "predicate":"All stage inputs pass Draft 2020-12 schema and semantic checks"}],"verification":{
+  "verification_contract_id":"vfc_policy_gate_suite","gate_mode":"deterministic_script","stop_on_fail":true},
+  "recovery":{"max_retries":1,"on_exhausted":"emit_blocker",
+  "rollback_strategy":"Discard scratch outputs and retain failure receipt"},"handoff":{"output_artifacts":[
+  "outputs/01_verified_bundle.json"],"next_stage_id":"02_execute_playbook","retain_in_context":[{
+  "locator":"outputs/01_verified_bundle.json","locator_type":"file"}]},"telemetry":{"orientation_tokens":950,
+  "execution_tokens":1800,"verification_tokens":600,"recovery_tokens":0,"repeated_context_tokens":120,
+  "retrieval_precision":0.94,"accepted_outcomes_count":1,"accepted_outcomes_per_million_tokens":298.51}}}

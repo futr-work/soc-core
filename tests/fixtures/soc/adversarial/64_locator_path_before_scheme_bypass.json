@@ -1,0 +1,30 @@
+{
+  "expected_rejection_code": "UNSAFE_LOCATOR_PATH",
+  "base_fixture": "03_context-pack.v1.json",
+  "edits": [
+    {
+      "path": [
+        "inputs"
+      ],
+      "value": [
+        {
+          "name": "malformed_scheme_locator",
+          "kind": "working",
+          "locator": "secrets/x://key.json",
+          "locator_type": "file",
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "exclusions",
+        "do_not_read_globs"
+      ],
+      "value": [
+        "secrets/**"
+      ]
+    }
+  ],
+  "document_sha256": "3ca8a3dd989b0d4ea6e2599a29474fdf0078c3cf95bfbf8bc0cca6b3e4630cbd"
+}

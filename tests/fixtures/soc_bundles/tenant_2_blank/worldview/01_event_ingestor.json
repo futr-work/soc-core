@@ -1,0 +1,15 @@
+{"schema":"urn:soc:contract:worldview-node.v1","node_id":"wvn_t2_event_ingestor",
+  "tenant_id":"tnt_02_blank_org","node_kind":"process","title":"Stateless Webhook Event Ingestor",
+  "summary":"Validates inbound JSON envelopes before enqueueing work items.","process_flow":{"consumes":[
+  "wvn_t2_queue_store"],"movement_steps":["Validate JSON schema","Write idempotent queue record"],"produces":[
+  "wvn_t2_queue_store"]},"operational_status":{"status":"degraded",
+  "evidence_pointer":"metrics://t2/ingestor-error-rate-4pct","observed_at":"2026-12-25T05:45:00Z",
+  "owner_principal_id":"prn_t2_sre_lead","freshness_ttl_seconds":7200},"effects":{"hits":[{
+  "target_node_id":"wvn_t2_queue_store","failure_mode":"Malformed envelopes increase dead-letter retries",
+  "verification_contract_id":"vfc_t2_ingestor_check","verification_command":["python3",
+  "scripts/soc_contracts.py","suite"]}],"does_not_hit":[]},"provenance":{"rationale_epistemology":"inferred",
+  "rationale_summary":"Inferred from retry backoff constants that batch size was tuned for burst traffic; original ticket predates repository import.",
+  "implements":["ingestor.v1"],"depends_on":["wvn_t2_queue_store"],"owned_by":"prn_t2_sre_lead",
+  "governed_by":["pol_t2_quorum_governance"],"verified_by":["vfc_t2_ingestor_check"],
+  "introduced_by":"commit://initial-import","changed_because":[],"replaced":[],"alternatives_considered":[],
+  "evidence":[]}}

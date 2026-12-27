@@ -1,0 +1,15 @@
+{
+  "expected_rejection_code": "APPROVAL_PARAMETERS_DIGEST_MISMATCH",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "parameters_digest"
+      ],
+      "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "document_sha256": "38f64e9a2af27905a520a7a28ace61aed842f180221cfcb273cbf3b244638f4c"
+}

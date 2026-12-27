@@ -1,0 +1,12 @@
+{
+  "expected_rejection_code": "SCHEMA_VIOLATION",
+  "base_fixture": "04_playbook.v1.json",
+  "edits": [
+    {
+      "path": [
+        "allow_authority_expansion"
+      ]
+    }
+  ],
+  "document_sha256": "62107259ad1803f9596074c6d0d2206a4f41c6c0843e2f590bc98f80f9018aaf"
+}

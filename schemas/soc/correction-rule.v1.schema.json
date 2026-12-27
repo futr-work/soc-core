@@ -1,0 +1,29 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:soc:contract:correction-rule.v1",
+  "title":"SOC Structural Learning Registry Contract v1",
+  "description":"Implements a 9-level structural enforcement hierarchy mapping every recurring failure class to its concrete enforcement mechanism and executable regression test.",
+  "type":"object","additionalProperties":false,"required":["schema","rule_id","tenant_id","mistake_class","occurrence_count","incident_evidence",
+  "enforcement_level","enforcement_rank","higher_levels_ruled_out_reason","enforcement_binding","regression_proof","status"],"properties":{
+  "schema":{"type":"string","const":"urn:soc:contract:correction-rule.v1"},"rule_id":{"type":"string","pattern":"^cor_[a-z0-9][a-z0-9_-]{2,62}$"
+  },"tenant_id":{"type":"string","pattern":"^tnt_[a-z0-9][a-z0-9_-]{1,62}$"},"mistake_class":{"type":"string","minLength":5,"maxLength":200},
+  "occurrence_count":{"type":"integer","minimum":1},"incident_evidence":{"type":"array","minItems":1,"items":{"type":"object",
+  "additionalProperties":false,"required":["incident_ref","observed_at","summary"],"properties":{"incident_ref":{"type":"string","minLength":3},
+  "observed_at":{"type":"string","format":"date-time"},"summary":{"type":"string","minLength":5}}}},"enforcement_level":{
+  "description":"Ordered 9-tier structural hierarchy from strongest (1: architecture) to weakest (9: prompt_instructions).","enum":[
+  "architecture","capability_boundaries","policy_enforcement","types_schemas","automated_validation","regression_tests","playbooks","docs",
+  "prompt_instructions"]},"enforcement_rank":{"type":"integer","minimum":1,"maximum":9},"higher_levels_ruled_out_reason":{"type":["string","null"
+  ],"minLength":10},"prose_only_judgment_exception":{
+  "description":"Required if enforcement_level falls back to playbooks/docs/prompt_instructions (ranks 7-9); must reference an approval_id in governing_policy.approval_store.",
+  "type":"object","additionalProperties":false,"required":["approval_id","approved_by_principal_id","approver_actor_kind",
+  "judgment_only_justification","expires_at"],"properties":{"approval_id":{"type":"string","pattern":"^apr_[a-z0-9][a-z0-9_-]{2,62}$"},
+  "approved_by_principal_id":{"type":"string","pattern":"^prn_[a-z0-9][a-z0-9_-]{1,62}$"},"approver_actor_kind":{"const":"human"},
+  "judgment_only_justification":{"type":"string","minLength":15},"expires_at":{"type":"string","format":"date-time"}}},"enforcement_binding":{
+  "type":"object","additionalProperties":false,"required":["artifact_path","mechanism_symbol","diagnostic_points_to_fix"],"properties":{
+  "artifact_path":{"type":"string","minLength":2},"mechanism_symbol":{"type":"string","minLength":2},"diagnostic_points_to_fix":{
+  "type":"boolean","const":true}}},"regression_proof":{"type":"object","additionalProperties":false,"required":["test_path","test_command",
+  "historical_failure_fixture","verified_fails_on_historical_mistake","last_verified_revision"],"properties":{"test_path":{"type":"string",
+  "minLength":3},"test_command":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"historical_failure_fixture":{
+  "type":"string","minLength":3},"verified_fails_on_historical_mistake":{"type":"boolean","const":true},"last_verified_revision":{
+  "type":"string","pattern":"^([a-f0-9]{40}|sha256:[a-f0-9]{64})$"}}},"status":{"enum":["enforced","eliminated_by_architecture","superseded"]}},
+  "allOf":[{"if":{"properties":{"enforcement_rank":{"minimum":2}},"required":["enforcement_rank"]},"then":{"properties":{
+  "higher_levels_ruled_out_reason":{"type":"string","minLength":10}}}},{"if":{"properties":{"enforcement_level":{"enum":["playbooks","docs",
+  "prompt_instructions"]}},"required":["enforcement_level"]},"then":{"required":["prose_only_judgment_exception"]}}]}

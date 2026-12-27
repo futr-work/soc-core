@@ -1,0 +1,15 @@
+{
+  "expected_rejection_code": "FOREIGN_TENANT_DELEGATION_DENIED",
+  "base_fixture": "07_policy_attenuated_delegation.v1.json",
+  "edits": [
+    {
+      "path": [
+        "delegations",
+        0,
+        "grantor_principal_id"
+      ],
+      "value": "prn_foreign_approver_t2"
+    }
+  ],
+  "document_sha256": "1879274d91b8a34d4079ed9aa345eda27865a5b1d4d6bfe53212a842afecddc2"
+}

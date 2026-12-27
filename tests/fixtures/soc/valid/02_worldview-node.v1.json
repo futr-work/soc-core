@@ -1,0 +1,27 @@
+{"schema":"urn:soc:contract:worldview-node.v1","node_id":"wvn_policy_evaluator","tenant_id":"tnt_alpha",
+  "node_kind":"process","title":"Deterministic Policy Gate Evaluator",
+  "summary":"Evaluates proposed mission actions against authoritative principal, resource, risk, evidence, approval-store, and ledger registries.",
+  "process_flow":{"consumes":["wvn_action_envelope"],"movement_steps":[
+  "Verify authoritative principal, resource, risk, cost-floor, and ledger bindings",
+  "Resolve role and attenuated delegation window",
+  "Verify evidence_store and approval_store human/quorum bindings"],"produces":["wvn_policy_decision_receipt"]
+  },"operational_status":{"status":"live",
+  "evidence_pointer":"repo://scripts/soc_contracts.py#evaluate_policy_request",
+  "evidence_digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observed_at":"2026-12-25T05:55:00Z","owner_principal_id":"prn_platform_arch","freshness_ttl_seconds":86400
+  },"effects":{"hits":[{"target_node_id":"wvn_execution_dispatcher",
+  "failure_mode":"Dispatcher blocks or misroutes consequential actions if verdict contract changes",
+  "verification_contract_id":"vfc_policy_gate_suite","verification_command":["python3",
+  "scripts/soc_contracts.py","suite"]}],"does_not_hit":[{"target_node_id":"wvn_memory_archive",
+  "boundary_reason":"Read-only historical archive does not invoke live action authorization"}]},"provenance":{
+  "rationale_epistemology":"documented",
+  "rationale_summary":"Replaced ad-hoc approval checks with a single deterministic policy pipeline.",
+  "implements":["policy.v1"],"depends_on":["wvn_action_envelope"],"owned_by":"prn_platform_arch",
+  "governed_by":["pol_core_execution_gate"],"verified_by":["vfc_policy_gate_suite"],
+  "introduced_by":"spec://soc-core-architecture.md#2.1","changed_because":[{"change_ref":"rev://soc-v1-init",
+  "reason":"Eliminate hardcoded principal names and enforce approval_store bindings",
+  "epistemology":"documented"}],"replaced":["legacy_prose_approval_rules"],"alternatives_considered":[{
+  "option":"Prompt-only safety instructions",
+  "rejection_reason":"Prompts are non-deterministic and vulnerable to untrusted input injection",
+  "epistemology":"documented"}],"evidence":[{"locator":"spec://docs/architecture/soc-core-architecture.md",
+  "captured_at":"2026-12-25T05:50:00Z"}]}}

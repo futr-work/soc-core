@@ -1,0 +1,29 @@
+{
+  "expected_rejection_code": "SELF_ISSUED_EVIDENCE_PROHIBITED",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "evidence_store",
+        "evd_self_agent"
+      ],
+      "value": {
+        "evidence_id": "evd_self_agent",
+        "kind": "verification_receipt",
+        "issuer_principal_id": "prn_worker_01",
+        "locator": "store://receipts/self.json",
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "artifact_revision": "1111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "evidence_ids",
+        0
+      ],
+      "value": "evd_self_agent"
+    }
+  ],
+  "document_sha256": "689732c508938cef955977ee8bea9aa7fc2670026f1d1625e56a7fc5446c1899"
+}

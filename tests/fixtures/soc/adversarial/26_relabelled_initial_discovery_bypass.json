@@ -1,0 +1,65 @@
+{
+  "expected_rejection_code": "RELABELLED_INITIAL_DISCOVERY_BYPASS",
+  "base_fixture": "05_verification-contract.v1.json",
+  "edits": [
+    {
+      "path": [
+        "version"
+      ],
+      "value": "2.0.0"
+    },
+    {
+      "path": [
+        "expected_behaviors"
+      ],
+      "value": [
+        {
+          "behavior_id": "bhv_valid_contracts_pass",
+          "given": "6 valid versioned SOC contracts",
+          "when": "soc_contracts.py suite runs",
+          "then_assert": "Exit code 0 and 100% valid fixtures pass"
+        }
+      ]
+    },
+    {
+      "path": [
+        "negative_tests"
+      ],
+      "value": [
+        {
+          "negative_id": "neg_self_escalation",
+          "fault_injected": "Principal requests target_role_grant to expand own permissions",
+          "expected_rejection_code": "SELF_AUTHORITY_ESCALATION_DENIED"
+        }
+      ]
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "prior_contract_snapshot"
+      ]
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "change_kind"
+      ],
+      "value": "initial_discovery"
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "supersedes_contract_version"
+      ],
+      "value": null
+    },
+    {
+      "path": [
+        "mutation_governance",
+        "approval_id"
+      ],
+      "value": "apr_vfc_relabel"
+    }
+  ],
+  "document_sha256": "b4fcfa63534d72923dfe56c33115a9f1b9413ad6db50d83379c70373ddaf2189"
+}

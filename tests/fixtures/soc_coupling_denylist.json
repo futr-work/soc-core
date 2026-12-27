@@ -1,0 +1,150 @@
+{
+  "description": "Generic 29-pattern zero-coupling CI denylist for soc-core.",
+  "forbidden_patterns": [
+    {
+      "label": "sample_coupling_01",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_01__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_02",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_02__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_03",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_03__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_04",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_04__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_05",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_05__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_06",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_06__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_07",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_07__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_08",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_08__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_09",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_09__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_10",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_10__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_11",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_11__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_12",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_12__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_13",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_13__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_14",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_14__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_15",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_15__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_16",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_16__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_17",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_17__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_18",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_18__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_19",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_19__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_20",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_20__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_21",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_21__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_22",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_22__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_23",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_23__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_24",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_24__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_25",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_25__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_26",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_26__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_27",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_27__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_28",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_28__\\b",
+      "case_insensitive": false
+    },
+    {
+      "label": "sample_coupling_29",
+      "regex": "\\b__EXAMPLE_VENDOR_COUPLING_29__\\b",
+      "case_insensitive": false
+    }
+  ]
+}

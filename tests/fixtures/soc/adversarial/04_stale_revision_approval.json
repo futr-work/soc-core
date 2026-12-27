@@ -1,0 +1,89 @@
+{
+  "expected_rejection_code": "STALE_ARTIFACT_REVISION_APPROVAL",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "chief_security_approver"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_chief_sec"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_agent_reviewer_fam_x"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_weaken_del"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_weaken_triv"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_self_app"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_relabel"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_tamper"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_authorized_weaken_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prose_exc_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_noninc_57"
+      ]
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "artifact_revision"
+      ],
+      "value": "2222222222222222222222222222222222222222"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "evidence_ids",
+        0
+      ],
+      "value": "evd_rcp_rev2"
+    }
+  ],
+  "document_sha256": "f540f616e509d860b9d7fea7e9d5d0fe13c10cbf0988b96f048ce79a2e57e8cc"
+}

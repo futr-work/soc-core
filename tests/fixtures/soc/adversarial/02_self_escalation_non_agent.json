@@ -1,0 +1,93 @@
+{
+  "expected_rejection_code": "SELF_AUTHORITY_ESCALATION_DENIED",
+  "base_fixture": "07_policy_attenuated_delegation.v1.json",
+  "edits": [
+    {
+      "path": [
+        "delegations"
+      ]
+    },
+    {
+      "path": [
+        "rules",
+        0,
+        "approval_requirement",
+        "require_distinct_model_family"
+      ],
+      "value": true
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "delegation_id"
+      ],
+      "value": null
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "action"
+      ],
+      "value": "policy.grant_role"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "grantee_principal_id"
+      ],
+      "value": "prn_service_01"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "target_role_grant"
+      ],
+      "value": "release_approver"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "scope",
+        "resource_id"
+      ],
+      "value": "svc_control_api"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "scope",
+        "environment"
+      ],
+      "value": "production"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "level"
+      ],
+      "value": "critical"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "reversibility"
+      ],
+      "value": "irreversible"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "approval_ids",
+        0
+      ],
+      "value": "apr_prod_001"
+    }
+  ],
+  "document_sha256": "c2358667a729236145073963e33be0e540940374dde60b581babb347a006b249"
+}

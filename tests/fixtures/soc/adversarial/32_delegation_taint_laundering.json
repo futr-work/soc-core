@@ -1,0 +1,15 @@
+{
+  "expected_rejection_code": "DELEGATION_PRIVILEGE_ESCALATION_DENIED",
+  "base_fixture": "07_policy_attenuated_delegation.v1.json",
+  "edits": [
+    {
+      "path": [
+        "delegations",
+        0,
+        "grantor_principal_id"
+      ],
+      "value": "prn_tainted_service_01"
+    }
+  ],
+  "document_sha256": "c658e906b787e0b68839c30d9318db4484185998560c7beb1d841db972e4d2a5"
+}

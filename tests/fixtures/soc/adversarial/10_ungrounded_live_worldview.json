@@ -1,0 +1,13 @@
+{
+  "expected_rejection_code": "UNGROUNDED_LIVE_STATUS",
+  "base_fixture": "02_worldview-node.v1.json",
+  "edits": [
+    {
+      "path": [
+        "operational_status",
+        "evidence_digest"
+      ]
+    }
+  ],
+  "document_sha256": "a775bef46287120d1614c6191fe142407e550369860d4b2a95c43dba7af0c59f"
+}

@@ -1,0 +1,9 @@
+{"schema":"urn:soc:contract:playbook.v1","playbook_id":"plb_t1_pool_hardening","version":"1.0.0",
+  "tenant_id":"tnt_01_operator","category":"engineering","registration_source":{"kind":"soc_core",
+  "manifest_id":"soc-core-engineering"},"allow_authority_expansion":false,"inputs":[{"name":"scheduler_spec",
+  "format":"json","required":true}],"outputs":[{"name":"verified_patch","format":"git_commit"}],
+  "required_permissions":["pool.isolate"],"evidence_requirements":[{"kind":"conformance_receipt",
+  "verification_contract_id":"vfc_t1_pool_isolation"}],"cost_bounds":{"max_cost_usd":4.0,"max_tokens":24000,
+  "max_duration_seconds":600},"stopping_conditions":{"max_iterations":3,"stop_on_verification_pass":true,
+  "halt_on_policy_deny":true,"no_progress_patience":2},"steps":[{"step_id":"build_scheduler_gate",
+  "role_tier":"builder","context_pack_id":"ctx_t1_01_isolate_pool","depends_on":[]}]}

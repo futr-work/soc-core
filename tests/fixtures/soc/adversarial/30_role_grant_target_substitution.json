@@ -1,0 +1,156 @@
+{
+  "expected_rejection_code": "APPROVAL_ROLE_GRANT_TARGET_MISMATCH",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "chief_security_approver"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_chief_sec"
+      ]
+    },
+    {
+      "path": [
+        "principals",
+        "prn_agent_reviewer_fam_x"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_authorized_weaken_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prose_exc_01"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_vfc_noninc_57"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prod_001",
+        "scoped_requester_principal_id"
+      ],
+      "value": "prn_platform_arch"
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_staging_001",
+        "scoped_requester_principal_id"
+      ],
+      "value": "prn_platform_arch"
+    },
+    {
+      "path": [
+        "rules",
+        0,
+        "approval_requirement",
+        "require_distinct_model_family"
+      ],
+      "value": false
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "principal_id"
+      ],
+      "value": "prn_platform_arch"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "actor_kind"
+      ],
+      "value": "human"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "role"
+      ],
+      "value": "release_approver"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "model_family"
+      ],
+      "value": null
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "action"
+      ],
+      "value": "policy.grant_role"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "grantee_principal_id"
+      ],
+      "value": "prn_clean_service_02"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "target_role_grant"
+      ],
+      "value": "staging_lead"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "level"
+      ],
+      "value": "critical"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "reversibility"
+      ],
+      "value": "irreversible"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "budget",
+        "estimated_cost_usd"
+      ],
+      "value": 0.5
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "approval_ids",
+        0
+      ],
+      "value": "apr_grant_role_a"
+    }
+  ],
+  "document_sha256": "0e5a36f5ffe1e307fc7ef86d3c27a135c410a0288e25d79dc6ad67c540df4c2c"
+}

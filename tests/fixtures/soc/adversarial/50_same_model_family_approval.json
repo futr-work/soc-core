@@ -1,0 +1,245 @@
+{
+  "expected_rejection_code": "SAME_MODEL_FAMILY_APPROVAL_PROHIBITED",
+  "base_fixture": "01_policy.v1.json",
+  "edits": [
+    {
+      "path": [
+        "roles",
+        "clean_agent_builder"
+      ],
+      "value": {
+        "actor_kinds": [
+          "agent"
+        ],
+        "allowed_actions": [
+          "artifact.build"
+        ],
+        "allowed_environments": [
+          "staging"
+        ],
+        "max_budget_usd": 10.0,
+        "can_approve": false,
+        "untrusted_input_exposed": false
+      }
+    },
+    {
+      "path": [
+        "principals",
+        "prn_clean_agent_x"
+      ],
+      "value": {
+        "tenant_id": "tnt_alpha",
+        "actor_kind": "agent",
+        "assigned_roles": [
+          "clean_agent_builder"
+        ],
+        "model_family": "family_x"
+      }
+    },
+    {
+      "path": [
+        "mission_ledgers",
+        "msn_001",
+        "authorized_principals"
+      ],
+      "value": [
+        "prn_worker_01",
+        "prn_service_01",
+        "prn_platform_arch",
+        "prn_clean_agent_x"
+      ]
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_prod_001",
+        "scoped_requester_principal_id"
+      ],
+      "value": "prn_clean_agent_x"
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_staging_001",
+        "scoped_requester_principal_id"
+      ],
+      "value": "prn_clean_agent_x"
+    },
+    {
+      "path": [
+        "approval_store",
+        "apr_same_fam_x"
+      ],
+      "value": {
+        "approval_id": "apr_same_fam_x",
+        "approver_principal_id": "prn_agent_reviewer_fam_x",
+        "approver_role": "release_approver",
+        "target_kind": "policy_action",
+        "scoped_mission_id": "msn_001",
+        "scoped_action": "artifact.build",
+        "scoped_resource": "svc_staging_api",
+        "scoped_grantee_principal_id": null,
+        "scoped_target_role_grant": null,
+        "max_approved_cost_usd": 1.0,
+        "parameters_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "artifact_revision": "1111111111111111111111111111111111111111",
+        "issued_at": "2026-12-25T05:30:00Z",
+        "expires_at": "2026-12-25T07:00:00Z",
+        "consumed": false,
+        "evidence_refs": [
+          "store://receipts/rcp_001.json"
+        ],
+        "scoped_requester_principal_id": "prn_clean_agent_x"
+      }
+    },
+    {
+      "path": [
+        "rules"
+      ],
+      "value": [
+        {
+          "rule_id": "rul_prod_promote",
+          "actions": [
+            "release.promote",
+            "policy.grant_role"
+          ],
+          "environments": [
+            "production",
+            "staging"
+          ],
+          "risk_levels": [
+            "high",
+            "critical"
+          ],
+          "reversibility": [
+            "compensated",
+            "irreversible"
+          ],
+          "max_action_cost_usd": 10.0,
+          "required_evidence_kinds": [
+            "verification_receipt"
+          ],
+          "effect": "REQUIRE_APPROVAL",
+          "approval_requirement": {
+            "quorum": 1,
+            "approver_roles": [
+              "release_approver"
+            ],
+            "require_distinct_principal": true,
+            "require_distinct_model_family": true,
+            "bind_artifact_revision": true
+          }
+        },
+        {
+          "rule_id": "rul_staging_build_xfam",
+          "actions": [
+            "artifact.build"
+          ],
+          "environments": [
+            "staging"
+          ],
+          "risk_levels": [
+            "low"
+          ],
+          "reversibility": [
+            "reversible"
+          ],
+          "max_action_cost_usd": 2.0,
+          "required_evidence_kinds": [
+            "verification_receipt"
+          ],
+          "effect": "REQUIRE_APPROVAL",
+          "approval_requirement": {
+            "quorum": 1,
+            "approver_roles": [
+              "release_approver"
+            ],
+            "require_distinct_principal": true,
+            "require_distinct_model_family": true,
+            "bind_artifact_revision": true
+          }
+        }
+      ]
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "request_id"
+      ],
+      "value": "req_same_fam_50"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "principal_id"
+      ],
+      "value": "prn_clean_agent_x"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "principal",
+        "role"
+      ],
+      "value": "clean_agent_builder"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "proposed_action",
+        "action"
+      ],
+      "value": "artifact.build"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "scope",
+        "resource_id"
+      ],
+      "value": "svc_staging_api"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "scope",
+        "environment"
+      ],
+      "value": "staging"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "level"
+      ],
+      "value": "low"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "risk",
+        "reversibility"
+      ],
+      "value": "reversible"
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "budget",
+        "estimated_cost_usd"
+      ],
+      "value": 0.5
+    },
+    {
+      "path": [
+        "evaluation_request",
+        "approval_ids",
+        0
+      ],
+      "value": "apr_same_fam_x"
+    }
+  ],
+  "document_sha256": "63b4dd3c3aec7a2c09e3ad20178aa04bf8c267830c8a778455d0fcb5411efb4f"
+}
