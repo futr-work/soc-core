@@ -28,7 +28,19 @@ python3 scripts/soc_formal_verifier.py
 python3 scripts/soc_walk_test.py
 
 # 4. Run the full unittest suite
-python3 -m unittest tests.test_soc_architecture -v
+python3 -m unittest tests.test_soc_architecture tests.test_soc_schema_registry -v
+
+# 5. Evaluate a separated policy request (dry-run or --commit)
+python3 scripts/soc_contracts.py evaluate-policy --policy policy.json --request request.json --json
+
+# 6. Verify a Red-to-Green evidence receipt (urn:soc:receipt:red-to-green.v1)
+python3 scripts/soc_contracts.py verify-red-green-receipt receipt.json --json
+```
+
+Or install as a Python package (`soc-contracts`, `soc-formal-verifier`, `soc-walk-test` entrypoints):
+
+```bash
+python3 -m pip install .
 ```
 
 ## Architecture

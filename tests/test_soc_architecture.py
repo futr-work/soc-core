@@ -36,21 +36,28 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from soc_contracts import (  # noqa: E402
+    RED_GREEN_MAX_EXCERPT_CHARS,
+    RED_GREEN_RECEIPT_SCHEMA,
+    build_red_green_receipt,
     canonical_contract_digest,
     compute_verification_snapshot,
     evaluate_policy_request,
     evaluate_separated_policy_request,
     main as soc_contracts_cli_main,
     matches_any_exclusion,
+    redact_receipt_command,
+    redact_receipt_excerpt,
     run_fixture_suite,
     settle_mission_reservation,
     strict_json_loads,
     validate_contract,
+    validate_red_green_receipt,
 )
 from soc_formal_verifier import (  # noqa: E402
     DEFAULT_MAX_STATES,
@@ -610,6 +617,696 @@ class SocArchitectureTests(unittest.TestCase):
             "manifest_id": "cap_pkg_sample_01",
         }
         self.assertNotEqual(registry.validate_schema(missing_ref), [])
+
+
+    def test_wave4a_evaluate_policy_cli(self) -> None:
+        valid_policy = strict_json_loads(
+            (ROOT / "tests" / "fixtures" / "soc" / "valid" / "01_policy.v1.json").read_text(encoding="utf-8")
+        )
+        request_doc = copy.deepcopy(valid_policy["evaluation_request"])
+        policy_only = copy.deepcopy(valid_policy)
+        del policy_only["evaluation_request"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pol_path = Path(tmp) / "policy.json"
+            req_path = Path(tmp) / "request.json"
+            pol_path.write_text(json.dumps(policy_only), encoding="utf-8")
+            req_path.write_text(json.dumps(request_doc), encoding="utf-8")
+
+            # Clock override without explicit SOC_ALLOW_CLOCK_OVERRIDE=1 fails closed
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("SOC_ALLOW_CLOCK_OVERRIDE", None)
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        str(req_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                out = json.loads(buf.getvalue())
+                self.assertFalse(out["ok"])
+                self.assertEqual(out["verdict"], "DENY")
+                self.assertEqual(out["reason_code"], "CLOCK_OVERRIDE_NOT_AUTHORIZED")
+
+            with mock.patch.dict(os.environ, {"SOC_ALLOW_CLOCK_OVERRIDE": "1"}):
+                # Dry-run evaluation passes and leaves state unmutated
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        str(req_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 0, buf.getvalue())
+                out = json.loads(buf.getvalue())
+                self.assertTrue(out["ok"])
+                self.assertEqual(out["verdict"], "ALLOW")
+                self.assertEqual(out["reason_code"], "POLICY_AUTHORIZED")
+                self.assertFalse(out["committed"])
+
+                # Reading untrusted request from stdin ('-') works identically
+                buf = io.StringIO()
+                with mock.patch("sys.stdin", io.StringIO(json.dumps(request_doc))), contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        "-",
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 0, buf.getvalue())
+                self.assertEqual(json.loads(buf.getvalue())["verdict"], "ALLOW")
+
+                # Committed evaluation persists state atomically and blocks replay on second invocation
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        str(req_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--commit",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 0, buf.getvalue())
+                committed_out = json.loads(buf.getvalue())
+                self.assertTrue(committed_out["ok"])
+                self.assertTrue(committed_out["committed"])
+                self.assertEqual(committed_out["consumed_approval_ids"], ["apr_prod_001"])
+
+                persisted = strict_json_loads(pol_path.read_text(encoding="utf-8"))
+                self.assertTrue(persisted["approval_store"]["apr_prod_001"]["consumed"])
+                self.assertAlmostEqual(persisted["mission_ledgers"]["msn_001"]["reserved_usd"], 2.5)
+
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        str(req_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--commit",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                replay_out = json.loads(buf.getvalue())
+                self.assertFalse(replay_out["ok"])
+                self.assertEqual(replay_out["verdict"], "REQUIRE_APPROVAL")
+                self.assertEqual(replay_out["reason_code"], "APPROVAL_ALREADY_CONSUMED")
+
+                # Reset clean policy file for remaining negative checks
+                pol_path.write_text(json.dumps(policy_only), encoding="utf-8")
+
+                # Smuggled authoritative registry key in untrusted request fails closed
+                smuggled_path = Path(tmp) / "smuggled.json"
+                smuggled_path.write_text(json.dumps({**request_doc, "roles": {}}), encoding="utf-8")
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        str(smuggled_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                out = json.loads(buf.getvalue())
+                self.assertFalse(out["ok"])
+                self.assertEqual(out["verdict"], "DENY")
+                self.assertEqual(out["reason_code"], "UNTRUSTED_REQUEST_CONTAINS_REGISTRY_KEYS")
+
+                # Clock skew > 300s fails closed
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        str(req_path),
+                        "--reference-time",
+                        "2026-12-25T07:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                out = json.loads(buf.getvalue())
+                self.assertEqual(out["verdict"], "DENY")
+                self.assertEqual(out["reason_code"], "REQUEST_CLOCK_SKEW_REJECTED")
+
+                # Deeply nested JSON triggering RecursionError fails closed cleanly without traceback
+                deep_json = "[" * 2000 + "]" * 2000
+                deep_path = Path(tmp) / "deep.json"
+                deep_path.write_text(deep_json, encoding="utf-8")
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        str(deep_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                out = json.loads(buf.getvalue())
+                self.assertEqual(out["verdict"], "DENY")
+                self.assertEqual(out["reason_code"], "PARSE_OR_IO_ERROR")
+
+                # Filesystem PermissionError stays PARSE_OR_IO_ERROR (not misclassified as clock override)
+                buf = io.StringIO()
+                with mock.patch.object(Path, "read_text", side_effect=PermissionError("denied")), contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "evaluate-policy",
+                        "--policy",
+                        str(pol_path),
+                        "--request",
+                        str(req_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                out = json.loads(buf.getvalue())
+                self.assertEqual(out["verdict"], "DENY")
+                self.assertEqual(out["reason_code"], "PARSE_OR_IO_ERROR")
+
+    def test_wave4a_red_green_receipt_validation_and_cli(self) -> None:
+        base_sha = "1" * 40
+        head_sha = "a" * 40
+        vfc_path = ROOT / "tests" / "fixtures" / "soc" / "valid" / "05_verification-contract.v1.json"
+        vfc_doc = strict_json_loads(vfc_path.read_text(encoding="utf-8"))
+        drive_cmd = list(vfc_doc["target_surface"]["drive_command"])
+
+        # Synthetic credential samples assembled dynamically so no static secret literals exist in source
+        lbl_hdr = "Author" + "ization"
+        lbl_scheme = "Bear" + "er"
+        lbl_gh = "GITHUB_" + "TOKEN"
+        lbl_oai = "OPENAI_" + "API_KEY"
+        lbl_aws = "AWS_SECRET_" + "ACCESS_KEY"
+        lbl_db = "DB_" + "PASSWORD"
+        lbl_jpw = "pass" + "word"
+        lbl_api = "API" + "_KEY"
+        lbl_qs = "api" + "_key"
+        lbl_cli = "--api" + "-key"
+        syn_gh = "gh" + "p_" + "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
+        syn_sk = "sk" + "-live-" + "1234567890abcdef12345678"
+        syn_aws = "AK" + "IA" + "0123456789ABCDEF"
+        syn_jwt = (
+            "eyJ" + "hbGciOiJIUzI1NiJ9."
+            + "eyJ" + "zdWIiOiJ0ZXN0In0."
+            + "sig1234567890abcdef"
+        )
+        syn_pem = (
+            "-----BEGIN " + "PRIVATE KEY-----\n"
+            + ("SYNTHETICKEYBODY" * 3) + "\n"
+            + "-----END " + "PRIVATE KEY-----"
+        )
+        v_hdr = "tok_hdr_" + "sample_987"
+        v_aws = "aws-body-" + "sample-456"
+        v_db = "db-val-" + "sample-789"
+        v_jpw = "json-val-" + "sample-321"
+        v_jbr = "json-br-" + "sample-654"
+        v_qapi = "quoted-val-" + "sample-111"
+        v_qs = "qs-val-" + "sample-222"
+        v_url_pair = "svcuser" + ":" + "svcpass"
+        raw_leak = (
+            "FAIL: user=alice@example.invalid " + lbl_scheme.lower() + " placeholder-sample-value\n"
+            f"{lbl_hdr}: {lbl_scheme} {v_hdr}\n"
+            f"{lbl_gh}={syn_gh}\n"
+            f"{lbl_oai}={syn_sk}\n"
+            f"{lbl_aws}={v_aws}\n"
+            f"{lbl_db}={v_db}\n"
+            f'{{"{lbl_jpw}": "{v_jpw}", "{lbl_hdr}": "{lbl_scheme} {v_jbr}"}}\n'
+            f'{lbl_api}="{v_qapi}"\n'
+            f"bare_gh={syn_gh} bare_sk={syn_sk} bare_aws={syn_aws} bare_jwt={syn_jwt}\n"
+            f"url=https://{v_url_pair}@db.example.invalid/app?{lbl_qs}={v_qs}&page=1\n"
+            f"{syn_pem}\n"
+            "max_context_tokens: 4100\n"
+            "AssertionError: mismatch\n"
+        )
+        redacted = redact_receipt_excerpt(raw_leak)
+        for leaked_val in (
+            "alice@example.invalid",
+            "placeholder-sample-value",
+            v_hdr,
+            syn_gh,
+            syn_sk,
+            v_aws,
+            v_db,
+            v_jpw,
+            v_jbr,
+            v_qapi,
+            syn_aws,
+            syn_jwt,
+            v_url_pair,
+            v_qs,
+            "SYNTHETICKEYBODY",
+        ):
+            self.assertNotIn(leaked_val, redacted)
+        self.assertIn("[redacted-email]", redacted)
+        self.assertIn(f"{lbl_scheme.lower()}=[redacted]", redacted)
+        self.assertIn(f"{lbl_hdr}=[redacted]", redacted)
+        self.assertIn(f"{lbl_gh}=[redacted]", redacted)
+        self.assertIn(f"{lbl_oai}=[redacted]", redacted)
+        self.assertIn(f"{lbl_aws}=[redacted]", redacted)
+        self.assertIn(f"{lbl_db}=[redacted]", redacted)
+        self.assertIn(f'"{lbl_jpw}": "[redacted]"', redacted)
+        self.assertIn(f'{lbl_api}="[redacted]"', redacted)
+        self.assertIn("[redacted-pem]", redacted)
+        self.assertIn("[redacted-jwt]", redacted)
+        self.assertIn(f"https://[redacted-credentials]@db.example.invalid/app?{lbl_qs}=[redacted]&page=1", redacted)
+        self.assertIn("max_context_tokens: 4100", redacted)
+        # Redaction must be strictly idempotent
+        self.assertEqual(redact_receipt_excerpt(redacted, max_chars=0), redacted)
+
+        # Prefixed credentialed URLs (digits, punctuation, ANSI escapes, attached CLI flags, bare/IP hosts)
+        v_url_bang = "svcusr" + ":" + "p!w%20val"
+        prefixed_url_cases = [
+            ("1https://" + v_url_pair + "@h/x", "1https://[redacted-credentials]@h/x"),
+            ("..https://" + v_url_pair + "@h/x", "..https://[redacted-credentials]@h/x"),
+            ("-https://" + v_url_pair + "@h/x", "-https://[redacted-credentials]@h/x"),
+            ("+https://" + v_url_pair + "@h/x", "+https://[redacted-credentials]@h/x"),
+            ("\x1b[31mhttps://" + v_url_pair + "@localhost/", "[31mhttps://[redacted-credentials]@localhost/"),
+            ("[31mhttps://" + v_url_pair + "@localhost/", "[31mhttps://[redacted-credentials]@localhost/"),
+            ("-ihttps://" + v_url_bang + "@10.0.0.5/simple", "-ihttps://[redacted-credentials]@10.0.0.5/simple"),
+            (
+                "...postgres://" + v_url_pair + "@localhost:5432/db",
+                "...postgres://[redacted-credentials]@localhost:5432/db",
+            ),
+        ]
+        for raw_url_sample, expected_redacted_url in prefixed_url_cases:
+            got_redacted = redact_receipt_excerpt(raw_url_sample, max_chars=0)
+            self.assertEqual(got_redacted, expected_redacted_url)
+            self.assertNotIn(v_url_pair, got_redacted)
+            self.assertNotIn(v_url_bang, got_redacted)
+            self.assertEqual(redact_receipt_excerpt(got_redacted, max_chars=0), got_redacted)
+
+        # Excerpts longer than RED_GREEN_MAX_EXCERPT_CHARS retain only the trailing 4,000 characters
+        long_output = "HEAD_PREFIX_" + ("x" * (RED_GREEN_MAX_EXCERPT_CHARS + 500)) + "_TAIL_MARKER"
+        truncated = redact_receipt_excerpt(long_output)
+        self.assertEqual(len(truncated), RED_GREEN_MAX_EXCERPT_CHARS)
+        self.assertNotIn("HEAD_PREFIX_", truncated)
+        self.assertTrue(truncated.endswith("_TAIL_MARKER"))
+
+        # Command redaction removes sensitive headers, flag values, curl -u creds, and credentialed URLs
+        v_curl_pair = "alice" + ":" + "curl-basic-val"
+        v_cmd_hdr = f"{lbl_hdr}: {lbl_scheme} " + "cmd-val-999"
+        v_cmd_url = "https://" + ("deploy" + ":" + "topval") + "@api.example.invalid/v1"
+        raw_cmd = [
+            "curl",
+            "-u",
+            v_curl_pair,
+            "-H",
+            v_cmd_hdr,
+            lbl_cli,
+            "cli-flag-val-888",
+            v_cmd_url,
+        ]
+        safe_cmd = redact_receipt_command(raw_cmd)
+        self.assertEqual(
+            safe_cmd,
+            [
+                "curl",
+                "-u",
+                "[redacted]",
+                "-H",
+                f"{lbl_hdr}=[redacted]",
+                lbl_cli,
+                "[redacted]",
+                "https://[redacted-credentials]@api.example.invalid/v1",
+            ],
+        )
+        self.assertEqual(redact_receipt_command(safe_cmd), safe_cmd)
+
+        receipt = build_red_green_receipt(
+            before_command=drive_cmd,
+            before_exit_code=1,
+            before_output="FAIL: test_regression\nAssertionError: expected 2 got 1\n",
+            before_captured_at="2026-12-25T05:55:00Z",
+            base_sha=base_sha,
+            after_command=drive_cmd,
+            after_exit_code=0,
+            after_output="Ran 1 test in 0.01s\nOK\n",
+            after_captured_at="2026-12-25T05:58:00Z",
+            head_sha=head_sha,
+            verification_contract_id=vfc_doc["contract_id"],
+            surface_kind="cli",
+        )
+        self.assertEqual(receipt["schema"], RED_GREEN_RECEIPT_SCHEMA)
+
+        ref_clock = datetime(2026, 12, 25, 6, 0, 0, tzinfo=timezone.utc)
+        res = validate_red_green_receipt(
+            receipt,
+            expected_head_sha=head_sha,
+            verification_contract=vfc_doc,
+            reference_time=ref_clock,
+        )
+        self.assertTrue(res["ok"], res)
+
+        # CLI verify-red-green-receipt passes on exact HEAD + contract binding (and stdin '-')
+        with tempfile.TemporaryDirectory() as tmp:
+            rcpt_path = Path(tmp) / "red_green.json"
+            rcpt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+
+            # Clock override without SOC_ALLOW_CLOCK_OVERRIDE=1 fails closed
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("SOC_ALLOW_CLOCK_OVERRIDE", None)
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "verify-red-green-receipt",
+                        str(rcpt_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                self.assertIn("CLOCK_OVERRIDE_NOT_AUTHORIZED", [e["code"] for e in json.loads(buf.getvalue())["errors"]])
+
+            with mock.patch.dict(os.environ, {"SOC_ALLOW_CLOCK_OVERRIDE": "1"}):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "verify-red-green-receipt",
+                        str(rcpt_path),
+                        "--expected-head-sha",
+                        head_sha,
+                        "--verification-contract",
+                        str(vfc_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 0, buf.getvalue())
+                self.assertTrue(json.loads(buf.getvalue())["ok"])
+
+                # Reading receipt from stdin ('-') passes identically
+                buf = io.StringIO()
+                with mock.patch("sys.stdin", io.StringIO(json.dumps(receipt))), contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "verify-red-green-receipt",
+                        "-",
+                        "--expected-head-sha",
+                        head_sha,
+                        "--verification-contract",
+                        str(vfc_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 0, buf.getvalue())
+                self.assertTrue(json.loads(buf.getvalue())["ok"])
+
+                # Mismatched expected HEAD SHA fails closed
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "verify-red-green-receipt",
+                        str(rcpt_path),
+                        "--expected-head-sha",
+                        "b" * 40,
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                codes = [e["code"] for e in json.loads(buf.getvalue())["errors"]]
+                self.assertIn("HEAD_SHA_MISMATCH", codes)
+
+            # Future timestamp fails closed even WITHOUT --reference-time (defaults to current UTC time)
+            future_receipt = build_red_green_receipt(
+                before_command=drive_cmd,
+                before_exit_code=1,
+                before_output="FAIL\n",
+                before_captured_at="2099-01-01T00:00:00Z",
+                base_sha=base_sha,
+                after_command=drive_cmd,
+                after_exit_code=0,
+                after_output="OK\n",
+                after_captured_at="2099-01-01T00:05:00Z",
+                head_sha=head_sha,
+            )
+            future_path = Path(tmp) / "future.json"
+            future_path.write_text(json.dumps(future_receipt), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = soc_contracts_cli_main(["verify-red-green-receipt", str(future_path), "--json"])
+            self.assertEqual(rc, 1)
+            self.assertIn("FUTURE_RECEIPT_TIMESTAMP", [e["code"] for e in json.loads(buf.getvalue())["errors"]])
+            self.assertIn(
+                "FUTURE_RECEIPT_TIMESTAMP",
+                [e["code"] for e in validate_red_green_receipt(future_receipt)["errors"]],
+            )
+
+            # Deeply nested JSON fails closed cleanly without traceback
+            deep_path = Path(tmp) / "deep_receipt.json"
+            deep_path.write_text("[" * 2000 + "]" * 2000, encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = soc_contracts_cli_main(["verify-red-green-receipt", str(deep_path), "--json"])
+            self.assertEqual(rc, 1)
+            self.assertIn("PARSE_OR_IO_ERROR", [e["code"] for e in json.loads(buf.getvalue())["errors"]])
+
+            # Filesystem PermissionError stays PARSE_OR_IO_ERROR (not misclassified as clock override)
+            with mock.patch.dict(os.environ, {"SOC_ALLOW_CLOCK_OVERRIDE": "1"}):
+                buf = io.StringIO()
+                with mock.patch.object(Path, "read_text", side_effect=PermissionError("denied")), contextlib.redirect_stdout(buf):
+                    rc = soc_contracts_cli_main([
+                        "verify-red-green-receipt",
+                        str(rcpt_path),
+                        "--reference-time",
+                        "2026-12-25T06:00:00Z",
+                        "--json",
+                    ])
+                self.assertEqual(rc, 1)
+                codes = [e["code"] for e in json.loads(buf.getvalue())["errors"]]
+                self.assertIn("PARSE_OR_IO_ERROR", codes)
+                self.assertNotIn("CLOCK_OVERRIDE_NOT_AUTHORIZED", codes)
+
+        # Reject mismatched commands and empty after_pass output (e.g. before=pytest, after=true)
+        mismatched_cmd = build_red_green_receipt(
+            before_command=["pytest", "tests/x.py"],
+            before_exit_code=1,
+            before_output="FAILED tests/x.py\n",
+            before_captured_at="2026-12-25T05:55:00Z",
+            base_sha=base_sha,
+            after_command=["true"],
+            after_exit_code=0,
+            after_output="",
+            after_captured_at="2026-12-25T05:58:00Z",
+            head_sha=head_sha,
+        )
+        mismatch_codes = [
+            e["code"] for e in validate_red_green_receipt(mismatched_cmd, reference_time=ref_clock)["errors"]
+        ]
+        self.assertIn("COMMAND_MISMATCH", mismatch_codes)
+        self.assertIn("MISSING_AFTER_OUTPUT_EXCERPT", mismatch_codes)
+
+        # Reject base_sha == head_sha (no code revision change)
+        same_sha_receipt = build_red_green_receipt(
+            before_command=drive_cmd,
+            before_exit_code=1,
+            before_output="FAIL\n",
+            before_captured_at="2026-12-25T05:55:00Z",
+            base_sha=head_sha,
+            after_command=drive_cmd,
+            after_exit_code=0,
+            after_output="OK\n",
+            after_captured_at="2026-12-25T05:58:00Z",
+            head_sha=head_sha,
+        )
+        self.assertIn(
+            "UNCHANGED_COMMIT_SHA",
+            [e["code"] for e in validate_red_green_receipt(same_sha_receipt, reference_time=ref_clock)["errors"]],
+        )
+
+        # Reject hand-crafted receipt with unredacted secret (including prefixed credentialed URLs) or oversized excerpt
+        unredacted = copy.deepcopy(receipt)
+        unredacted["before_fail"]["output_excerpt"] = f"FAIL: {lbl_hdr}: {lbl_scheme} " + "raw-leaked-val"
+        unredacted["before_fail"]["command"] = ["curl", "-H", f"{lbl_hdr}: {lbl_scheme} " + "raw-cmd-val"]
+        unredacted["after_pass"]["command"] = ["curl", "-H", f"{lbl_hdr}: {lbl_scheme} " + "raw-cmd-val"]
+        self.assertIn(
+            "UNREDACTED_SECRET_IN_RECEIPT",
+            [e["code"] for e in validate_red_green_receipt(unredacted, reference_time=ref_clock)["errors"]],
+        )
+        for raw_url_sample, _ in prefixed_url_cases:
+            leaked_excerpt_rcpt = copy.deepcopy(receipt)
+            leaked_excerpt_rcpt["before_fail"]["output_excerpt"] = f"FAIL: {raw_url_sample}"
+            self.assertIn(
+                "UNREDACTED_SECRET_IN_RECEIPT",
+                [e["code"] for e in validate_red_green_receipt(leaked_excerpt_rcpt, reference_time=ref_clock)["errors"]],
+            )
+            leaked_cmd_rcpt = copy.deepcopy(receipt)
+            leaked_cmd_rcpt["before_fail"]["command"] = ["pip", "install", raw_url_sample]
+            leaked_cmd_rcpt["after_pass"]["command"] = ["pip", "install", raw_url_sample]
+            self.assertIn(
+                "UNREDACTED_SECRET_IN_RECEIPT",
+                [e["code"] for e in validate_red_green_receipt(leaked_cmd_rcpt, reference_time=ref_clock)["errors"]],
+            )
+        oversized = copy.deepcopy(receipt)
+        oversized["before_fail"]["output_excerpt"] = "x" * (RED_GREEN_MAX_EXCERPT_CHARS + 1)
+        self.assertIn(
+            "EXCERPT_TOO_LONG",
+            [e["code"] for e in validate_red_green_receipt(oversized, reference_time=ref_clock)["errors"]],
+        )
+
+        # Reject passing before-run
+        bad_before = build_red_green_receipt(
+            before_command=["pytest"],
+            before_exit_code=0,
+            before_output="OK\n",
+            before_captured_at="2026-12-25T05:55:00Z",
+            base_sha=base_sha,
+            after_command=["pytest"],
+            after_exit_code=0,
+            after_output="OK 2\n",
+            after_captured_at="2026-12-25T05:58:00Z",
+            head_sha=head_sha,
+        )
+        self.assertIn(
+            "BEFORE_RUN_NOT_FAILING",
+            [e["code"] for e in validate_red_green_receipt(bad_before, reference_time=ref_clock)["errors"]],
+        )
+
+        # Reject failing after-run
+        bad_after = build_red_green_receipt(
+            before_command=["pytest"],
+            before_exit_code=1,
+            before_output="FAIL 1\n",
+            before_captured_at="2026-12-25T05:55:00Z",
+            base_sha=base_sha,
+            after_command=["pytest"],
+            after_exit_code=1,
+            after_output="FAIL 2\n",
+            after_captured_at="2026-12-25T05:58:00Z",
+            head_sha=head_sha,
+        )
+        self.assertIn(
+            "AFTER_RUN_NOT_PASSING",
+            [e["code"] for e in validate_red_green_receipt(bad_after, reference_time=ref_clock)["errors"]],
+        )
+
+        # Reject backwards timestamps and identical output digests
+        bad_chrono = build_red_green_receipt(
+            before_command=["pytest"],
+            before_exit_code=1,
+            before_output="same output\n",
+            before_captured_at="2026-12-25T05:59:00Z",
+            base_sha=base_sha,
+            after_command=["pytest"],
+            after_exit_code=0,
+            after_output="same output\n",
+            after_captured_at="2026-12-25T05:55:00Z",
+            head_sha=head_sha,
+        )
+        chrono_codes = [
+            e["code"] for e in validate_red_green_receipt(bad_chrono, reference_time=ref_clock)["errors"]
+        ]
+        self.assertIn("RECEIPT_CHRONOLOGY_INVALID", chrono_codes)
+        self.assertIn("UNCHANGED_OUTPUT_DIGEST", chrono_codes)
+
+        # Reject modified receipt field after digest computation
+        tampered = copy.deepcopy(receipt)
+        tampered["after_pass"]["output_excerpt"] = "forged output"
+        self.assertIn(
+            "RECEIPT_DIGEST_MISMATCH",
+            [e["code"] for e in validate_red_green_receipt(tampered, reference_time=ref_clock)["errors"]],
+        )
+
+        # Reject verification contract ID, surface_kind, and drive_command mismatches
+        other_vfc = copy.deepcopy(vfc_doc)
+        other_vfc["contract_id"] = "vfc_other_contract"
+        other_vfc["target_surface"]["surface_kind"] = "http_api"
+        other_vfc["target_surface"]["drive_command"] = ["python3", "scripts/other_check.py"]
+        vfc_mismatch_codes = [
+            e["code"]
+            for e in validate_red_green_receipt(
+                receipt,
+                verification_contract=other_vfc,
+                reference_time=ref_clock,
+            )["errors"]
+        ]
+        self.assertIn("VERIFICATION_CONTRACT_ID_MISMATCH", vfc_mismatch_codes)
+        self.assertIn("VERIFICATION_SURFACE_KIND_MISMATCH", vfc_mismatch_codes)
+        self.assertIn("VERIFICATION_COMMAND_MISMATCH", vfc_mismatch_codes)
+        self.assertIn(
+            "INVALID_VERIFICATION_CONTRACT",
+            [
+                e["code"]
+                for e in validate_red_green_receipt(
+                    receipt,
+                    verification_contract={"contract_id": vfc_doc["contract_id"]},
+                    reference_time=ref_clock,
+                )["errors"]
+            ],
+        )
+        bad_opt = copy.deepcopy(receipt)
+        bad_opt["ticket_ref"] = ""
+        self.assertIn(
+            "INVALID_OPTIONAL_FIELD",
+            [e["code"] for e in validate_red_green_receipt(bad_opt, reference_time=ref_clock)["errors"]],
+        )
+
+
+class TestRedGreenDeliveryAndGatesIntegration(unittest.TestCase):
+    def _init_git_repo(self, root: Path) -> tuple[str, str]:
+        import subprocess
+
+        subprocess.run(["git", "init", "--quiet"], cwd=root, check=True, capture_output=True)
+        (root / "check_case.py").write_text(
+            "import sys\nprint('case failed: bad result')\nsys.exit(1)\n",
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "add", "check_case.py"], cwd=root, check=True, capture_output=True)
+        subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=SOC Test",
+                "-c",
+                "user.email=soc-test@example.invalid",
+                "commit",
+                "--quiet",
+                "-m",
+                "base failing commit",
+            ],
+            cwd=root,
+            check=True,
+            capture_output=True,
+        )
+        base_sha = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        return base_sha, ""
 
 
 if __name__ == "__main__":

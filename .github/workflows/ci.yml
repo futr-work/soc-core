@@ -14,4 +14,6 @@ jobs:
         with:
           python-version: "3.11"
       - run: python3 -m pip install -r requirements.txt
-      - run: python3 -m unittest tests.test_soc_architecture -v
+      - run: python3 -m unittest tests.test_soc_architecture tests.test_soc_schema_registry -v
+      - run: python3 scripts/soc_contracts.py suite
+      - run: python3 scripts/soc_walk_test.py

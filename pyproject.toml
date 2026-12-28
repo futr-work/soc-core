@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soc-core"
+version = "1.0.0"
+description = "Generic, executable Systems Operations Center (SOC) Core: six Draft 2020-12 contracts, formal safety verifier, and cold-start walk test harness."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "jsonschema>=4.10.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/futr-work/soc-core"
+Repository = "https://github.com/futr-work/soc-core"
+
+[project.scripts]
+soc-contracts = "soc_contracts:main"
+soc-formal-verifier = "soc_formal_verifier:main"
+soc-walk-test = "soc_walk_test:main"
+
+[tool.setuptools]
+package-dir = {"" = "scripts"}
+py-modules = ["soc_contracts", "soc_formal_verifier", "soc_walk_test"]
